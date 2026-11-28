@@ -52,6 +52,7 @@ textarea:focus-visible,button:focus-visible,input:focus-visible,.file:focus-with
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:12px;border:0;font:600 17px/1 "Hind Vadodara",sans-serif;cursor:pointer;text-decoration:none;color:var(--ink)}
 .btn.gold{background:var(--gold);color:var(--gold-ink)}
 .btn.wide{width:100%;margin-top:22px}
+.btn.wide+.btn.wide{margin-top:10px}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .btn.plain{background:light-dark(#f6e8d4,#4a1a1f)}
 .btn.maroon{background:var(--maroon);color:var(--cream)}
@@ -191,13 +192,17 @@ h2{font:700 26px/1.1 "Baloo Bhai 2",sans-serif;margin:0}
       <p id="cardName" class="hint" style="margin:0">હાલનું કાર્ડ: શ્રી સત્યનારાયણ કથા</p>
     </div>
 
+    <button id="sendAll" class="btn send wide" type="button" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+      <span>બધા કાર્ડ WhatsApp માં મોકલો</span>
+    </button>
     <button id="zip" class="btn gold wide" type="button" disabled>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>
       <span>બધા કાર્ડ ડાઉનલોડ કરો (ZIP)</span>
     </button>
     <ol class="how">
       <li>નામ લખો — કાર્ડ તરત તૈયાર થઈ જશે.</li>
-      <li id="howSend">કાર્ડ નીચે <b>મોકલો</b> દબાવો અને WhatsApp માં વ્યક્તિ પસંદ કરો.</li>
+      <li id="howSend"><b>બધા કાર્ડ WhatsApp માં મોકલો</b> દબાવો અને ચેટ પસંદ કરો — બધા કાર્ડ એક સાથે પહોંચી જશે. એક જ કાર્ડ માટે કાર્ડ નીચે <b>મોકલો</b> દબાવો.</li>
       <li>અથવા <b>ડાઉનલોડ</b> કરીને ફોટો તરીકે મોકલો.</li>
     </ol>
   </section>
@@ -416,6 +421,9 @@ async function update() {
     frag.append(tile(shown[i], i, c));
   }
   grid.replaceChildren(frag);
+  const key = ver + '\n' + list.join('\n');
+  if (key !== lastListKey) { lastListKey = key; sentUpTo = 0; }
+  syncSendAll();
   statusEl.textContent = list.length ? 'કાર્ડ પર દબાવીને મોટું જુઓ' : '';
   const keep = new Set(shown.map(n => ver + '|' + n));
   for (const [k, v] of cache) if (!keep.has(k)) { URL.revokeObjectURL(v.url); cache.delete(k); }
@@ -531,10 +539,38 @@ $('#convert').addEventListener('click', async () => {
 });
 
 // ---------- share / download / zip ----------
+// Files are built from already-rendered cards so the share sheet opens straight from the tap.
+function fileFor(n) { const c = cache.get(ver + '|' + n); return c ? new File([c.blob], fname(n), { type: 'image/jpeg' }) : null; }
 async function share(n) {
-  try { const c = await get(n); await navigator.share({ files: [new File([c.blob], fname(n), { type: 'image/jpeg' })] }); }
-  catch (e) { if (e && e.name === 'AbortError') return; toast('મોકલી ન શકાયું — ડાઉનલોડ કરીને WhatsApp માં ફોટો તરીકે મોકલો'); }
+  try {
+    let f = fileFor(n);
+    if (!f) { await get(n); f = fileFor(n); }
+    await navigator.share({ files: [f] });
+  } catch (e) { if (e && e.name === 'AbortError') return; toast('મોકલી ન શકાયું — ડાઉનલોડ કરીને WhatsApp માં ફોટો તરીકે મોકલો'); }
 }
+const sendAllBtn = $('#sendAll'), BATCH = 30;
+let sentUpTo = 0, lastListKey = '';
+function syncSendAll() {
+  if (!canShareFiles) return;
+  sendAllBtn.hidden = !list.length;
+  const label = sendAllBtn.querySelector('span');
+  if (list.length <= BATCH) label.textContent = `બધા ${GU(list.length)} કાર્ડ WhatsApp માં મોકલો`;
+  else if (!sentUpTo) label.textContent = `પહેલા ${GU(BATCH)} કાર્ડ WhatsApp માં મોકલો`;
+  else label.textContent = `બાકીના ${GU(Math.min(list.length - sentUpTo, BATCH))} કાર્ડ મોકલો`;
+}
+sendAllBtn.addEventListener('click', async () => {
+  if (sentUpTo >= list.length) sentUpTo = 0;
+  const names = list.slice(sentUpTo, sentUpTo + BATCH);
+  const files = names.map(fileFor);
+  if (!files.length || files.some(f => !f)) { toast('કાર્ડ હજી તૈયાર થાય છે — થોડી વાર પછી ફરી દબાવો'); return; }
+  if (navigator.canShare && !navigator.canShare({ files })) { toast('આ ફોનમાં બધા એક સાથે નથી જતા — એક-એક કાર્ડ મોકલો'); return; }
+  try {
+    await navigator.share({ files });
+    sentUpTo += names.length;
+    if (sentUpTo >= list.length) { sentUpTo = 0; toast(`${GU(list.length)} કાર્ડ મોકલાઈ ગયા`); }
+    syncSendAll();
+  } catch (e) { if (e && e.name === 'AbortError') return; toast('મોકલી ન શકાયું — એક-એક કાર્ડ મોકલો'); }
+});
 async function download(n) { const c = await get(n); saveBlob(c.blob, fname(n)); }
 function saveBlob(blob, name) {
   const url = URL.createObjectURL(blob), a = document.createElement('a');
