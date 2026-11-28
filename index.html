@@ -16,7 +16,7 @@
    IDEA: a puja invitation desk: names go in, a finished card comes out for each guest
    PICTURE: the cards themselves, hanging under a marigold-and-mango-leaf toran
    COLOUR/TYPE: kumkum maroon ground, ivory panels, marigold accent; Baloo Bhai 2 + Hind Vadodara
-   LAYOUT: names panel beside the card gallery; stacked (names, then cards) on phones */
+   LAYOUT: three numbered steps beside the card gallery; stacked (steps, then cards) on phones */
 @font-face{font-family:CardGuj;src:url(fonts/guj-bold.woff2) format('woff2');font-weight:700;font-display:block}
 @font-face{font-family:CardLat;src:url(fonts/lat-bold.woff2) format('woff2');font-weight:700;font-display:block}
 :root{color-scheme:light dark;
@@ -25,6 +25,7 @@
   --ink:light-dark(#2e0b0b,#f8ebdb);
   --muted:light-dark(#7a5a4e,#cdae9d);
   --line:light-dark(#ead6bb,#5a252a);
+  --soft:light-dark(#fdf0dc,#2a0b0e);
   --gold:#f3a51d;--gold-ink:#3a0a05;--cream:#fff2dc;--maroon:#7a0e14}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
@@ -34,22 +35,53 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Hind Vadodara
 h1{font:700 clamp(32px,5.2vw,48px)/1.05 "Baloo Bhai 2","Hind Vadodara",sans-serif;margin:0 0 8px;text-wrap:balance}
 .sub{margin:0;color:#ffd38a;font-weight:500}
 .wrap{display:grid;gap:24px;padding:0 max(5vw,16px) 56px;max-width:1240px;margin:0 auto}
-@media(min-width:900px){.wrap{grid-template-columns:minmax(0,370px) minmax(0,1fr);align-items:start}.names{position:sticky;top:16px}}
+@media(min-width:900px){.wrap{grid-template-columns:minmax(0,390px) minmax(0,1fr);align-items:start}}
 .panel{background:var(--panel);border-radius:18px;padding:22px;box-shadow:0 10px 30px rgb(0 0 0/.22)}
-label{display:block;font:700 22px/1.2 "Baloo Bhai 2",sans-serif;color:light-dark(var(--maroon),#ffd38a)}
+.step{display:flex;align-items:center;gap:10px;margin:0 0 4px}
+.step+.hint{margin-top:2px}
+.part+.part{margin-top:22px;padding-top:20px;border-top:2px dashed var(--line)}
+.num{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--maroon);color:var(--cream);font:700 18px/1 "Baloo Bhai 2",sans-serif}
+.step label,.step h3{display:block;margin:0;font:700 22px/1.2 "Baloo Bhai 2",sans-serif;color:light-dark(var(--maroon),#ffd38a)}
 .hint{margin:6px 0 12px;color:var(--muted);font-size:15px}
-textarea{display:block;width:100%;min-height:230px;resize:vertical;padding:14px 16px;font:500 18px/1.7 "Hind Vadodara",sans-serif;color:var(--ink);background:light-dark(#fff,#2a0b0e);border:2px solid var(--line);border-radius:12px}
-textarea:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:10px 0 14px;flex-wrap:wrap}
+textarea{display:block;width:100%;min-height:200px;resize:vertical;padding:14px 16px;font:500 18px/1.7 "Hind Vadodara",sans-serif;color:var(--ink);background:light-dark(#fff,#2a0b0e);border:2px solid var(--line);border-radius:12px}
+textarea:focus-visible,button:focus-visible,input:focus-visible,.file:focus-within{outline:3px solid var(--gold);outline-offset:2px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0;flex-wrap:wrap}
 #count{font-weight:600}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:12px;border:0;font:600 17px/1 "Hind Vadodara",sans-serif;cursor:pointer;text-decoration:none}
-.btn.gold{background:var(--gold);color:var(--gold-ink);width:100%}
-.btn.gold:disabled{opacity:.45;cursor:not-allowed}
-.btn.plain{background:light-dark(#f6e8d4,#4a1a1f);color:var(--ink)}
+.check{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:500;cursor:pointer;min-height:44px}
+.check input{width:20px;height:20px;accent-color:var(--maroon)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:12px;border:0;font:600 17px/1 "Hind Vadodara",sans-serif;cursor:pointer;text-decoration:none;color:var(--ink)}
+.btn.gold{background:var(--gold);color:var(--gold-ink)}
+.btn.wide{width:100%;margin-top:22px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.plain{background:light-dark(#f6e8d4,#4a1a1f)}
+.btn.maroon{background:var(--maroon);color:var(--cream)}
 .btn.send{background:#1f8a4c;color:#fff}
+.btn.sm{min-height:44px;padding:0 14px;font-size:15px}
 .btn svg{width:20px;height:20px;flex:none}
+.btn.hot{box-shadow:0 0 0 3px var(--gold)}
 .link{background:none;border:0;color:var(--muted);font:500 15px "Hind Vadodara",sans-serif;text-decoration:underline;cursor:pointer;min-height:44px;padding:0 4px}
-.how{margin:18px 0 0;padding:16px 16px 16px 36px;border-radius:12px;background:light-dark(#fdf0dc,#2a0b0e);font-size:15px;color:var(--ink)}
+.sugg{background:var(--soft);border-radius:12px;padding:10px 12px;margin:4px 0 6px}
+.sugg p{margin:0 0 6px;font-size:14px;color:var(--muted)}
+.srow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:4px 0}
+.srow+.srow{border-top:1px solid var(--line)}
+.en{font:600 14px/1 system-ui,sans-serif;color:var(--muted);margin-right:4px}
+.chip{min-height:36px;padding:0 12px;border-radius:999px;border:2px solid var(--line);background:light-dark(#fff,#371114);color:var(--ink);font:600 16px "Hind Vadodara",sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--maroon);border-color:var(--maroon);color:var(--cream)}
+.slider{display:flex;align-items:center;gap:12px}
+.slider span{font-size:14px;color:var(--muted)}
+input[type=range]{flex:1;height:44px;accent-color:var(--maroon)}
+output{font:700 18px "Hind Vadodara",sans-serif;min-width:2.5em;text-align:right}
+.setup{display:flex;justify-content:center;background:var(--soft);border-radius:12px;padding:10px}
+#setup{display:block;width:100%;max-width:300px;border-radius:6px;cursor:crosshair;touch-action:manipulation;box-shadow:0 6px 18px rgb(0 0 0/.18)}
+.seg{display:inline-flex;border:2px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{min-height:40px;padding:0 14px;border:0;background:none;color:var(--ink);font:600 15px "Hind Vadodara",sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--maroon);color:var(--cream)}
+.swatches{display:flex;gap:8px}
+.sw{width:36px;height:36px;border-radius:50%;border:3px solid var(--line);cursor:pointer;padding:0}
+.sw[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 2px var(--maroon)}
+.file{position:relative}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.how{margin:18px 0 0;padding:14px 14px 14px 34px;border-radius:12px;background:var(--soft);font-size:15px}
 .how li+li{margin-top:4px}
 .ghead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;color:var(--cream);margin:0 0 14px;flex-wrap:wrap}
 h2{font:700 26px/1.1 "Baloo Bhai 2",sans-serif;margin:0}
@@ -57,8 +89,8 @@ h2{font:700 26px/1.1 "Baloo Bhai 2",sans-serif;margin:0}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:18px}
 @media(max-width:520px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
 .card{margin:0;background:var(--panel);border-radius:14px;overflow:hidden;box-shadow:0 8px 22px rgb(0 0 0/.25);display:flex;flex-direction:column}
-.thumb{display:block;padding:0;border:0;background:none;cursor:zoom-in}
-.thumb img{display:block;width:100%;height:auto;aspect-ratio:941/1672}
+.thumb{display:block;padding:0;border:0;background:#fff;cursor:zoom-in}
+.thumb img{display:block;width:100%;height:auto}
 .card figcaption{padding:10px 12px 12px;display:flex;flex-direction:column;gap:8px;flex:1}
 .nm{font-weight:600;line-height:1.35;overflow-wrap:anywhere}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto}
@@ -73,9 +105,9 @@ h2{font:700 26px/1.1 "Baloo Bhai 2",sans-serif;margin:0}
 .vimg img{max-width:100%;max-height:100%;border-radius:8px;box-shadow:0 10px 40px rgb(0 0 0/.5)}
 .vbar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .vbar .btn{min-width:120px}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(140%);background:#2e0b0b;color:var(--cream);padding:10px 12px 10px 18px;border-radius:12px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 24px rgb(0 0 0/.35);transition:transform .25s ease;z-index:20;max-width:calc(100vw - 32px)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(160%);background:#2e0b0b;color:var(--cream);padding:10px 12px 10px 18px;border-radius:12px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 24px rgb(0 0 0/.35);transition:transform .25s ease;z-index:20;max-width:calc(100vw - 32px)}
 .toast.on{transform:translateX(-50%) translateY(0)}
-.toast button{background:var(--gold);color:var(--gold-ink);border:0;border-radius:8px;min-height:40px;padding:0 12px;font:600 15px "Hind Vadodara",sans-serif;cursor:pointer}
+.toast button{background:var(--gold);color:var(--gold-ink);border:0;border-radius:8px;min-height:40px;padding:0 12px;font:600 15px "Hind Vadodara",sans-serif;cursor:pointer;flex:none}
 .toast button[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 </style>
@@ -98,20 +130,68 @@ h2{font:700 26px/1.1 "Baloo Bhai 2",sans-serif;margin:0}
   </svg>
   <div class="head">
     <h1>આમંત્રણ કાર્ડ બનાવો</h1>
-    <p class="sub">શ્રી સત્યનારાયણ કથા · શનિવાર, ૧૨ ડિસેમ્બર, ૨૦૨૬</p>
+    <p class="sub" id="subline">શ્રી સત્યનારાયણ કથા · શનિવાર, ૧૨ ડિસેમ્બર, ૨૦૨૬</p>
   </div>
 </header>
 
 <main class="wrap">
-  <section class="panel names" aria-label="નામ">
-    <label for="names">મહેમાનોનાં નામ</label>
-    <p class="hint">દરેક લીટીમાં એક નામ લખો. દરેક નામનું અલગ કાર્ડ બનશે અને નામ “સ્નેહીશ્રી” પછી છપાશે.</p>
-    <textarea id="names" rows="9" autocomplete="off" spellcheck="false" placeholder="રમેશભાઈ પટેલ&#10;ગીતાબેન શાહ&#10;મહેશભાઈ તથા પરિવાર"></textarea>
-    <div class="row">
-      <span id="count">હજી કોઈ નામ નથી</span>
-      <button id="clear" class="link" type="button">બધાં નામ સાફ કરો</button>
+  <section class="panel" aria-label="સેટિંગ">
+    <div class="part">
+      <div class="step"><span class="num">૧</span><label for="names">મહેમાનોનાં નામ</label></div>
+      <p class="hint">દરેક લીટીમાં એક નામ. અંગ્રેજીમાં લખશો તો ગુજરાતીમાં ફેરવાઈ જશે — જેમ કે <b>rameshbhai patel</b> → <b>રમેશભાઈ પટેલ</b>.</p>
+      <textarea id="names" rows="7" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="rameshbhai patel&#10;geetaben shah&#10;રમેશભાઈ પટેલ"></textarea>
+      <div class="row">
+        <label class="check"><input type="checkbox" id="auto" checked> ટાઈપ કરતાં જ ગુજરાતી</label>
+        <button id="convert" class="btn plain sm" type="button">English → ગુજરાતી</button>
+      </div>
+      <div id="sugg" class="sugg" hidden>
+        <p>શબ્દ ખોટો લાગે તો બીજો વિકલ્પ દબાવો:</p>
+        <div id="chips"></div>
+      </div>
+      <div class="row">
+        <span id="count">હજી કોઈ નામ નથી</span>
+        <button id="clear" class="link" type="button">બધાં નામ સાફ કરો</button>
+      </div>
     </div>
-    <button id="zip" class="btn gold" type="button" disabled>
+
+    <div class="part">
+      <div class="step"><span class="num">૨</span><h3>નામની સાઇઝ અને જગ્યા</h3></div>
+      <div class="slider">
+        <span>નાનું</span>
+        <input type="range" id="size" min="14" max="60" step="1" value="25" aria-label="નામની સાઇઝ">
+        <span>મોટું</span>
+        <output id="sizeOut" for="size">૨૫</output>
+      </div>
+      <p class="hint">નીચેના કાર્ડ પર જ્યાં નામ જોઈએ ત્યાં ટેપ કરો.</p>
+      <div class="setup"><canvas id="setup" aria-label="નામની જગ્યા પસંદ કરવા કાર્ડ પર ટેપ કરો"></canvas></div>
+      <div class="row">
+        <div class="seg" role="group" aria-label="ગોઠવણ">
+          <button type="button" data-align="left" aria-pressed="true">ડાબેથી</button>
+          <button type="button" data-align="center" aria-pressed="false">વચ્ચે</button>
+        </div>
+        <div class="swatches" id="swatches" role="group" aria-label="અક્ષરનો રંગ"></div>
+      </div>
+      <div class="row">
+        <label class="check"><input type="checkbox" id="usePrefix" checked> નામ પહેલાં “સ્નેહીશ્રી”</label>
+        <button id="resetPos" class="link" type="button">મૂળ સેટિંગ</button>
+      </div>
+    </div>
+
+    <div class="part">
+      <div class="step"><span class="num">૩</span><h3>કાર્ડનો ફોટો</h3></div>
+      <p class="hint">બીજું કાર્ડ વાપરવું હોય તો તેનો ફોટો અપલોડ કરો — દરેક નામ એ જ ફોટા પર છપાશે. ફોટો આ ફોનમાં જ સચવાશે.</p>
+      <div class="row">
+        <label class="btn maroon sm file">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>
+          <span>ફોટો અપલોડ કરો</span>
+          <input type="file" id="upload" accept="image/*">
+        </label>
+        <button id="useDefault" class="link" type="button" hidden>સત્યનારાયણ કથાનું કાર્ડ પાછું વાપરો</button>
+      </div>
+      <p id="cardName" class="hint" style="margin:0">હાલનું કાર્ડ: શ્રી સત્યનારાયણ કથા</p>
+    </div>
+
+    <button id="zip" class="btn gold wide" type="button" disabled>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>
       <span>બધા કાર્ડ ડાઉનલોડ કરો (ZIP)</span>
     </button>
@@ -134,7 +214,7 @@ h2{font:700 26px/1.1 "Baloo Bhai 2",sans-serif;margin:0}
   <div class="vbar">
     <button id="vprev" class="btn plain" type="button">‹ આગળનું</button>
     <button id="vsend" class="btn send" type="button">મોકલો</button>
-    <button id="vdown" class="btn gold" type="button" style="width:auto">ડાઉનલોડ</button>
+    <button id="vdown" class="btn gold" type="button">ડાઉનલોડ</button>
     <button id="vnext" class="btn plain" type="button">પછીનું ›</button>
   </div>
 </div>
@@ -145,23 +225,42 @@ h2{font:700 26px/1.1 "Baloo Bhai 2",sans-serif;margin:0}
 {
 const $ = s => document.querySelector(s);
 const GU = n => String(n).replace(/\d/g, d => '૦૧૨૩૪૫૬૭૮૯'[d]);
-// Card geometry (pixels on the 941×1672 card): "સ્નેહીશ્રી" starts at x=123 on baseline y=436.
-const CARD = { w: 941, h: 1672, x: 123, y: 436, size: 25, right: 832, min: 15 };
-const LEAD = 'સ્નેહીશ્રી';
+const REF_W = 941;                       // sizes are measured on a 941-px-wide card
 const FONT = s => `700 ${s}px CardGuj, CardLat, sans-serif`;
-const KEY = 'katha-invite-names';
+const SAMPLE = 'રમેશભાઈ પટેલ';
+const K_NAMES = 'katha-invite-names', K_SET = 'katha-invite-settings';
+const DEFAULTS = { x: 123 / 941, y: 436 / 1672, size: 25, align: 'left', color: '#7a0e0a', prefixColor: '#280804', usePrefix: true };
+const CUSTOM_DEFAULTS = { x: 0.5, y: 0.32, size: 34, align: 'center', color: '#7a0e0a', prefixColor: '#7a0e0a', usePrefix: true };
+const SWATCHES = [
+  { color: '#7a0e0a', prefixColor: '#280804', label: 'મરૂન' },
+  { color: '#000000', prefixColor: '#000000', label: 'કાળો' },
+  { color: '#ffffff', prefixColor: '#ffffff', label: 'સફેદ' },
+  { color: '#b8860b', prefixColor: '#b8860b', label: 'સોનેરી' },
+  { color: '#0d3b8c', prefixColor: '#0d3b8c', label: 'વાદળી' }
+];
 
 const ta = $('#names'), grid = $('#grid'), count = $('#count'), statusEl = $('#status'), zipBtn = $('#zip');
-const canvas = document.createElement('canvas');
-canvas.width = CARD.w; canvas.height = CARD.h;
-const ctx = canvas.getContext('2d');
-const cache = new Map();           // name -> { blob, url }
-let base = null, job = 0, list = [], viewIdx = 0, timer = 0;
-
-const store = {
-  get() { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } },
-  set(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }
+const ls = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 };
+const idb = (() => {
+  let p;
+  const open = () => p || (p = new Promise((res, rej) => {
+    const r = indexedDB.open('katha-card', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('files');
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  }));
+  const run = async (mode, fn) => { const db = await open(); return new Promise((res, rej) => {
+    const t = db.transaction('files', mode); const q = fn(t.objectStore('files'));
+    t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error);
+  }); };
+  return { get: k => run('readonly', s => s.get(k)), set: (k, v) => run('readwrite', s => s.put(v, k)), del: k => run('readwrite', s => s.delete(k)) };
+})();
+
+let st = Object.assign({}, DEFAULTS, ls.get(K_SET, {}));
+let base = null, custom = false, job = 0, list = [], viewIdx = 0, timer = 0, ver = 0;
+const cache = new Map();
 
 let canShareFiles = false;
 try {
@@ -174,71 +273,142 @@ const parse = v => v.split(/\r?\n/).map(s => s.replace(/\s+/g, ' ').trim()).filt
 const safe = s => s.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || 'card';
 const fname = n => `આમંત્રણ - ${safe(n)}.jpg`;
 
-function render(name) {
-  ctx.drawImage(base, 0, 0, CARD.w, CARD.h);
+// ---------- drawing ----------
+function drawCard(ctx, W, H, name, marker) {
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+  ctx.drawImage(base, 0, 0, W, H);
+  const k = W / REF_W, size = st.size * k, x = st.x * W, y = st.y * H;
+  const pre = st.usePrefix ? 'સ્નેહીશ્રી' : '';
   ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
-  ctx.font = FONT(CARD.size);
-  ctx.fillStyle = '#280804';
-  ctx.fillText(LEAD, CARD.x, CARD.y);
-  if (name) {
-    const x = CARD.x + ctx.measureText(LEAD + ' ').width;
-    const room = CARD.right - x;
-    let s = CARD.size;
-    for (; s > CARD.min; s--) { ctx.font = FONT(s); if (ctx.measureText(name).width <= room) break; }
-    ctx.font = FONT(s);
-    ctx.fillStyle = '#7a0e0a';
-    ctx.fillText(name, x, CARD.y, room);
+  ctx.font = FONT(size);
+  const preW = pre ? ctx.measureText(pre).width : 0;
+  const gap = pre && name ? ctx.measureText(' ').width : 0;
+  const limit = st.align === 'center' ? Math.max(60 * k, 2 * Math.min(x, W - x) - 0.04 * W) : Math.max(60 * k, W * 0.885 - x);
+  const room = Math.max(30 * k, limit - preW - gap);
+  let s = size;
+  if (name) { ctx.font = FONT(s); while (s > size * 0.6 && ctx.measureText(name).width > room) { s -= Math.max(0.5, size * 0.02); ctx.font = FONT(s); } }
+  const nameW = name ? Math.min(ctx.measureText(name).width, room) : 0;
+  const sx = st.align === 'center' ? x - (preW + gap + nameW) / 2 : x;
+  if (pre) { ctx.font = FONT(size); ctx.fillStyle = st.prefixColor; ctx.fillText(pre, sx, y); }
+  if (name) { ctx.font = FONT(s); ctx.fillStyle = st.color; ctx.fillText(name, sx + preW + gap, y, room); }
+  if (marker) {
+    ctx.strokeStyle = '#f3a51d'; ctx.lineWidth = Math.max(2, 3 * k); ctx.setLineDash([6 * k, 4 * k]);
+    ctx.beginPath(); ctx.moveTo(sx - 6 * k, y + 5 * k); ctx.lineTo(sx + preW + gap + nameW + 6 * k, y + 5 * k); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = '#f3a51d'; ctx.beginPath(); ctx.arc(x, y + 5 * k, 6 * k, 0, Math.PI * 2); ctx.fill();
   }
-  return new Promise((res, rej) => canvas.toBlob(b => b ? res(b) : rej(new Error('blob')), 'image/jpeg', 0.92));
 }
 
+const out = document.createElement('canvas'), octx = out.getContext('2d');
+function outSize() { const w = Math.min(base.naturalWidth || base.width, 2000); return [w, Math.round(w * (base.naturalHeight || base.height) / (base.naturalWidth || base.width))]; }
+function render(name) {
+  const [W, H] = outSize(); out.width = W; out.height = H;
+  drawCard(octx, W, H, name, false);
+  return new Promise((res, rej) => out.toBlob(b => b ? res(b) : rej(new Error('blob')), 'image/jpeg', 0.92));
+}
 async function get(name) {
-  let c = cache.get(name);
-  if (!c) { const blob = await render(name); c = { blob, url: URL.createObjectURL(blob) }; cache.set(name, c); }
+  const key = ver + '|' + name;
+  let c = cache.get(key);
+  if (!c) { const blob = await render(name); c = { blob, url: URL.createObjectURL(blob) }; cache.set(key, c); }
   return c;
 }
 
-function mkBtn(label, cls, fn) {
-  const b = document.createElement('button');
-  b.type = 'button'; b.className = 'btn ' + cls; b.textContent = label;
-  b.addEventListener('click', fn);
-  return b;
+const setupC = $('#setup'), sctx = setupC.getContext('2d');
+function drawSetup() {
+  if (!base) return;
+  const cssW = setupC.clientWidth || 300, dpr = Math.min(devicePixelRatio || 1, 2);
+  const bw = base.naturalWidth || base.width, bh = base.naturalHeight || base.height;
+  const W = Math.round(cssW * dpr), H = Math.round(W * bh / bw);
+  if (setupC.width !== W || setupC.height !== H) { setupC.width = W; setupC.height = H; }
+  drawCard(sctx, W, H, list[0] || SAMPLE, true);
 }
+new ResizeObserver(drawSetup).observe(setupC);
+setupC.addEventListener('click', e => {
+  const r = setupC.getBoundingClientRect();
+  st.x = Math.min(0.98, Math.max(0.02, (e.clientX - r.left) / r.width));
+  st.y = Math.min(0.99, Math.max(0.02, (e.clientY - r.top) / r.height));
+  settingsChanged();
+});
 
+// ---------- settings UI ----------
+const sizeIn = $('#size'), sizeOut = $('#sizeOut');
+const sw = $('#swatches');
+SWATCHES.forEach(o => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'sw'; b.style.background = o.color; b.title = o.label; b.setAttribute('aria-label', o.label);
+  b.addEventListener('click', () => { st.color = o.color; st.prefixColor = custom ? o.color : o.prefixColor; settingsChanged(); });
+  sw.append(b);
+});
+function syncUI() {
+  sizeIn.value = st.size; sizeOut.textContent = GU(st.size);
+  document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.align === st.align)));
+  [...sw.children].forEach((b, i) => b.setAttribute('aria-pressed', String(SWATCHES[i].color === st.color)));
+  $('#usePrefix').checked = st.usePrefix;
+  $('#useDefault').hidden = !custom;
+  $('#cardName').textContent = custom ? 'હાલનું કાર્ડ: તમે અપલોડ કરેલો ફોટો' : 'હાલનું કાર્ડ: શ્રી સત્યનારાયણ કથા';
+}
+let sTimer = 0;
+function settingsChanged() {
+  ls.set(K_SET, st); syncUI(); drawSetup();
+  clearTimeout(sTimer); sTimer = setTimeout(() => { ver++; update(); }, 250);
+}
+sizeIn.addEventListener('input', () => { st.size = +sizeIn.value; settingsChanged(); });
+document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => { st.align = b.dataset.align; settingsChanged(); }));
+$('#usePrefix').addEventListener('change', e => { st.usePrefix = e.target.checked; settingsChanged(); });
+$('#resetPos').addEventListener('click', () => { st = Object.assign({}, custom ? CUSTOM_DEFAULTS : DEFAULTS); settingsChanged(); });
+
+// ---------- card picture ----------
+function loadImg(src) { const i = new Image(); i.src = src; return i.decode().then(() => i); }
+$('#upload').addEventListener('change', async e => {
+  const f = e.target.files && e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  try {
+    const img = await loadImg(URL.createObjectURL(f));
+    base = img; custom = true;
+    try { await idb.set('custom', f); } catch (er) {}
+    st = Object.assign({}, CUSTOM_DEFAULTS); ls.set('katha-invite-custom', true);
+    settingsChanged();
+    toast('કાર્ડ બદલાયું — હવે કાર્ડ પર ટેપ કરીને નામની જગ્યા પસંદ કરો');
+    setupC.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  } catch (er) { toast('આ ફોટો ખૂલ્યો નહીં — JPG કે PNG ફોટો પસંદ કરો'); }
+});
+$('#useDefault').addEventListener('click', async () => {
+  base = await loadImg('card-base.jpg'); custom = false;
+  try { await idb.del('custom'); } catch (er) {}
+  ls.set('katha-invite-custom', false);
+  st = Object.assign({}, DEFAULTS); settingsChanged();
+});
+
+// ---------- gallery ----------
+function mkBtn(label, cls, fn) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ' + cls; b.textContent = label; b.addEventListener('click', fn); return b; }
 function tile(n, i, c) {
-  const f = document.createElement('figure');
-  f.className = 'card' + (n ? '' : ' empty');
-  const t = document.createElement('button');
-  t.type = 'button'; t.className = 'thumb';
+  const f = document.createElement('figure'); f.className = 'card' + (n ? '' : ' empty');
+  const t = document.createElement('button'); t.type = 'button'; t.className = 'thumb';
   t.setAttribute('aria-label', (n || 'નમૂનો') + ' – મોટું જુઓ');
-  const img = new Image(); img.src = c.url; img.alt = ''; img.width = 941; img.height = 1672; img.decoding = 'async';
-  t.append(img);
+  const img = new Image(); img.src = c.url; img.alt = ''; img.decoding = 'async'; t.append(img);
   t.addEventListener('click', () => n ? openViewer(i) : ta.focus());
   const cap = document.createElement('figcaption');
   const nm = document.createElement('span'); nm.className = 'nm';
-  nm.textContent = n ? `${GU(i + 1)}. ${n}` : 'નમૂનો — ડાબી બાજુ નામ લખો';
+  nm.textContent = n ? `${GU(i + 1)}. ${n}` : 'નમૂનો — નામ લખો';
   cap.append(nm);
   if (n) {
-    const acts = document.createElement('div');
-    acts.className = 'acts' + (canShareFiles ? '' : ' one');
+    const acts = document.createElement('div'); acts.className = 'acts' + (canShareFiles ? '' : ' one');
     if (canShareFiles) acts.append(mkBtn('મોકલો', 'send', () => share(n)));
     acts.append(mkBtn('ડાઉનલોડ', 'plain', () => download(n)));
     cap.append(acts);
   }
-  f.append(t, cap);
-  return f;
+  f.append(t, cap); return f;
 }
-
 async function update() {
   const my = ++job;
   list = parse(ta.value);
-  store.set(ta.value);
+  ls.set(K_NAMES, ta.value);
   count.textContent = list.length ? `${GU(list.length)} કાર્ડ તૈયાર` : 'હજી કોઈ નામ નથી';
   zipBtn.disabled = !list.length;
+  $('#convert').classList.toggle('hot', /[A-Za-z]/.test(ta.value));
   if (!base) return;
+  drawSetup();
   const shown = list.length ? list : [''];
-  const fresh = shown.filter(n => !cache.has(n)).length;
-  if (fresh > 3) statusEl.textContent = 'કાર્ડ તૈયાર થાય છે…';
+  if (shown.filter(n => !cache.has(ver + '|' + n)).length > 3) statusEl.textContent = 'કાર્ડ તૈયાર થાય છે…';
   const frag = document.createDocumentFragment();
   for (let i = 0; i < shown.length; i++) {
     const c = await get(shown[i]);
@@ -247,90 +417,169 @@ async function update() {
   }
   grid.replaceChildren(frag);
   statusEl.textContent = list.length ? 'કાર્ડ પર દબાવીને મોટું જુઓ' : '';
-  const keep = new Set(shown);
+  const keep = new Set(shown.map(n => ver + '|' + n));
   for (const [k, v] of cache) if (!keep.has(k)) { URL.revokeObjectURL(v.url); cache.delete(k); }
 }
+const later = () => { clearTimeout(timer); timer = setTimeout(update, 400); };
 
-async function share(n) {
-  try {
-    const c = await get(n);
-    await navigator.share({ files: [new File([c.blob], fname(n), { type: 'image/jpeg' })] });
-  } catch (e) {
-    if (e && e.name === 'AbortError') return;
-    toast('મોકલી ન શકાયું — ડાઉનલોડ કરીને WhatsApp માં ફોટો તરીકે મોકલો');
+// ---------- English -> Gujarati ----------
+const DICT = { patel:'પટેલ', shah:'શાહ', parekh:'પારેખ', parikh:'પરીખ', desai:'દેસાઈ', mehta:'મહેતા', joshi:'જોશી', trivedi:'ત્રિવેદી', bhatt:'ભટ્ટ', dave:'દવે', vyas:'વ્યાસ', pandya:'પંડ્યા', modi:'મોદી', gandhi:'ગાંધી', thakkar:'ઠક્કર', thakor:'ઠાકોર', chauhan:'ચૌહાણ', solanki:'સોલંકી', prajapati:'પ્રજાપતિ', panchal:'પંચાલ', raval:'રાવલ', rathod:'રાઠોડ', parmar:'પરમાર', chaudhary:'ચૌધરી', amin:'અમીન', sheth:'શેઠ', soni:'સોની', bhai:'ભાઈ', ben:'બેન', behen:'બહેન', kaka:'કાકા', kaki:'કાકી', mama:'મામા', mami:'મામી', masi:'માસી', foi:'ફોઈ', family:'પરિવાર', parivar:'પરિવાર', sahparivar:'સહપરિવાર', tatha:'તથા', and:'તથા', dr:'ડૉ.', shri:'શ્રી', shree:'શ્રી', mr:'શ્રી', mrs:'શ્રીમતી', smt:'શ્રીમતી', kumar:'કુમાર' };
+function rule(word) {
+  const w = word.toLowerCase().replace(/[^a-z]/g, '');
+  if (!w) return word;
+  if (DICT[w]) return DICT[w];
+  for (const suf of ['bhai', 'ben', 'behen', 'kumar', 'lal']) if (w.length > suf.length + 1 && w.endsWith(suf)) return rule(w.slice(0, -suf.length)) + rule(suf);
+  const V = [['aa','આ','ા'],['ai','ઐ','ૈ'],['au','ઔ','ૌ'],['ee','ઈ','ી'],['ii','ઈ','ી'],['oo','ઊ','ૂ'],['uu','ઊ','ૂ'],['a','અ',''],['i','ઇ','િ'],['u','ઉ','ુ'],['e','એ','ે'],['o','ઓ','ો']];
+  const C = [['chh','છ'],['ksh','ક્ષ'],['kh','ખ'],['gh','ઘ'],['ch','ચ'],['jh','ઝ'],['th','થ'],['dh','ધ'],['ph','ફ'],['bh','ભ'],['sh','શ'],['k','ક'],['g','ગ'],['c','ક'],['j','જ'],['z','ઝ'],['t','ત'],['d','દ'],['n','ન'],['p','પ'],['f','ફ'],['b','બ'],['m','મ'],['y','ય'],['r','ર'],['l','લ'],['v','વ'],['w','વ'],['s','સ'],['h','હ'],['x','ક્સ'],['q','ક']];
+  const at = (list, i) => list.find(it => w.startsWith(it[0], i));
+  let o = '', i = 0, pc = false;
+  while (i < w.length) {
+    const v = at(V, i);
+    if (v) { o += pc ? (v[0] === 'a' && i + 1 === w.length && w.length > 2 ? 'ા' : v[2]) : v[1]; i += v[0].length; pc = false; continue; }
+    const c = at(C, i);
+    if (!pc && i > 0 && (w[i] === 'n' || w[i] === 'm')) {
+      const nx = w[i + 1];
+      if (nx && !/[aeiouy]/.test(nx) && nx !== w[i] && (w[i] === 'n' || /[pb]/.test(nx))) { o += 'ં'; i++; continue; }
+    }
+    if (c) { if (pc) o += '્'; o += c[1]; i += c[0].length; pc = true; continue; }
+    o += w[i]; i++; pc = false;
   }
+  return o;
 }
-
-async function download(n) {
-  const c = await get(n);
-  saveBlob(c.blob, fname(n));
+const tcache = new Map();
+async function translit(words) {
+  const res = new Map(), need = [];
+  for (const w of words) {
+    const key = w.toLowerCase().replace(/[^a-z]/g, '');
+    if (DICT[key]) res.set(w, [DICT[key]]);
+    else if (tcache.has(key)) res.set(w, tcache.get(key));
+    else need.push(w);
+  }
+  for (let i = 0; i < need.length; i += 10) {
+    const chunk = need.slice(i, i + 10);
+    try {
+      const r = await fetch('/api/translit?text=' + encodeURIComponent(chunk.join(' ')));
+      if (!r.ok) throw new Error('http');
+      const j = await r.json();
+      chunk.forEach((w, k) => {
+        const opts = ((j.words[k] || {}).options || []).filter(Boolean);
+        const fb = rule(w);
+        const all = opts.length ? opts : [fb];
+        const key = w.toLowerCase().replace(/[^a-z]/g, '');
+        tcache.set(key, all); res.set(w, all);
+      });
+    } catch (e) { chunk.forEach(w => res.set(w, [rule(w)])); }
+  }
+  return res;
 }
+const LATIN = /[A-Za-z][A-Za-z']*\.?/g;
+let conv = [];   // [{ en, opts, cur }]
+function remember(en, opts, cur) {
+  if (opts.length < 2) return;
+  conv = [{ en, opts, cur }, ...conv.filter(c => c.en.toLowerCase() !== en.toLowerCase())].slice(0, 6);
+  drawChips();
+}
+function drawChips() {
+  const box = $('#chips'); box.replaceChildren();
+  conv.forEach(c => {
+    const row = document.createElement('div'); row.className = 'srow';
+    const en = document.createElement('span'); en.className = 'en'; en.textContent = c.en; row.append(en);
+    c.opts.slice(0, 5).forEach(opt => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = opt;
+      b.setAttribute('aria-pressed', String(opt === c.cur));
+      b.addEventListener('click', () => {
+        if (opt === c.cur) return;
+        ta.value = ta.value.split(/(\s+)/).map(t => t === c.cur ? opt : t).join('');
+        c.cur = opt; drawChips(); later();
+      });
+      row.append(b);
+    });
+    box.append(row);
+  });
+  $('#sugg').hidden = !conv.length;
+}
+async function convertAt(word, start) {
+  const opts = (await translit([word])).get(word);
+  if (!opts || !opts[0]) return;
+  const v = ta.value;
+  if (v.substr(start, word.length) !== word) return;
+  const g = opts[0], caret = ta.selectionStart, focused = document.activeElement === ta;
+  ta.value = v.slice(0, start) + g + v.slice(start + word.length);
+  if (focused) { const nc = caret > start ? caret + g.length - word.length : caret; ta.setSelectionRange(nc, nc); }
+  remember(word, opts, g); later();
+}
+ta.addEventListener('input', () => {
+  later();
+  if (!$('#auto').checked) return;
+  const pos = ta.selectionStart, v = ta.value, ch = v[pos - 1];
+  if (!ch || !/[\s,]/.test(ch)) return;
+  const m = v.slice(0, pos - 1).match(/([A-Za-z][A-Za-z']*\.?)$/);
+  if (m) convertAt(m[1], pos - 1 - m[1].length);
+});
+$('#convert').addEventListener('click', async () => {
+  const tokens = [...new Set(ta.value.match(LATIN) || [])];
+  if (!tokens.length) { toast('અંગ્રેજીમાં લખેલું કોઈ નામ નથી'); return; }
+  const btn = $('#convert'); btn.disabled = true; btn.textContent = 'ફેરવાય છે…';
+  try {
+    const map = await translit(tokens);
+    const prev = ta.value;
+    ta.value = ta.value.replace(LATIN, m => (map.get(m) || [m])[0]);
+    tokens.forEach(t => { const o = map.get(t); if (o) remember(t, o, o[0]); });
+    update();
+    toast('ગુજરાતીમાં ફેરવ્યું', () => { ta.value = prev; update(); });
+  } finally { btn.disabled = false; btn.textContent = 'English → ગુજરાતી'; }
+});
 
+// ---------- share / download / zip ----------
+async function share(n) {
+  try { const c = await get(n); await navigator.share({ files: [new File([c.blob], fname(n), { type: 'image/jpeg' })] }); }
+  catch (e) { if (e && e.name === 'AbortError') return; toast('મોકલી ન શકાયું — ડાઉનલોડ કરીને WhatsApp માં ફોટો તરીકે મોકલો'); }
+}
+async function download(n) { const c = await get(n); saveBlob(c.blob, fname(n)); }
 function saveBlob(blob, name) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url; a.download = name; a.rel = 'noopener';
-  document.body.append(a); a.click(); a.remove();
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = name; a.rel = 'noopener'; document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
-
-// --- minimal ZIP writer (stored, UTF-8 names) ---
 const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
 const crc32 = b => { let c = ~0; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return ~c >>> 0; };
 async function makeZip(files) {
-  const enc = new TextEncoder(), parts = [], central = [];
-  let off = 0;
+  const enc = new TextEncoder(), parts = [], central = []; let off = 0;
   for (const f of files) {
     const data = new Uint8Array(await f.blob.arrayBuffer()), nm = enc.encode(f.name), crc = crc32(data);
     const h = new DataView(new ArrayBuffer(30));
-    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true);
-    h.setUint16(10, 0, true); h.setUint16(12, 0x5B81, true);
-    h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true);
-    h.setUint16(26, nm.length, true);
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(12, 0x5B81, true);
+    h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, nm.length, true);
     parts.push(h, nm, data);
     const c = new DataView(new ArrayBuffer(46));
-    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true);
-    c.setUint16(12, 0, true); c.setUint16(14, 0x5B81, true);
-    c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true);
-    c.setUint16(28, nm.length, true); c.setUint32(42, off, true);
-    central.push(c, nm);
-    off += 30 + nm.length + data.length;
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(14, 0x5B81, true);
+    c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, nm.length, true); c.setUint32(42, off, true);
+    central.push(c, nm); off += 30 + nm.length + data.length;
   }
-  const size = central.reduce((a, p) => a + p.byteLength, 0);
-  const e = new DataView(new ArrayBuffer(22));
-  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true);
-  e.setUint32(12, size, true); e.setUint32(16, off, true);
+  const size = central.reduce((a, p) => a + p.byteLength, 0), e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, size, true); e.setUint32(16, off, true);
   return new Blob([...parts, ...central, e], { type: 'application/zip' });
 }
-
 zipBtn.addEventListener('click', async () => {
   if (!list.length) return;
   zipBtn.disabled = true;
-  const label = zipBtn.querySelector('span'), old = label.textContent;
-  label.textContent = 'ZIP તૈયાર થાય છે…';
+  const label = zipBtn.querySelector('span'), old = label.textContent; label.textContent = 'ZIP તૈયાર થાય છે…';
   try {
     const files = [];
-    for (let i = 0; i < list.length; i++) {
-      const c = await get(list[i]);
-      files.push({ name: `${String(i + 1).padStart(2, '0')} - ${safe(list[i])}.jpg`, blob: c.blob });
-    }
-    saveBlob(await makeZip(files), 'સત્યનારાયણ કથા આમંત્રણ કાર્ડ.zip');
-  } catch (e) {
-    toast('ZIP બની શકી નહીં — એક-એક કાર્ડ ડાઉનલોડ કરો');
-  } finally {
-    label.textContent = old; zipBtn.disabled = !list.length;
-  }
+    for (let i = 0; i < list.length; i++) { const c = await get(list[i]); files.push({ name: `${String(i + 1).padStart(2, '0')} - ${safe(list[i])}.jpg`, blob: c.blob }); }
+    saveBlob(await makeZip(files), 'આમંત્રણ કાર્ડ.zip');
+  } catch (e) { toast('ZIP બની શકી નહીં — એક-એક કાર્ડ ડાઉનલોડ કરો'); }
+  finally { label.textContent = old; zipBtn.disabled = !list.length; }
 });
 
-// --- big viewer ---
+// ---------- viewer ----------
 const viewer = $('#viewer');
 async function showView() {
   const n = list[viewIdx]; if (n === undefined) return;
   const c = await get(n);
   $('#vimg').src = c.url;
   $('#vname').textContent = `${GU(viewIdx + 1)} / ${GU(list.length)} · ${n}`;
-  $('#vprev').disabled = viewIdx === 0;
-  $('#vnext').disabled = viewIdx === list.length - 1;
+  $('#vprev').disabled = viewIdx === 0; $('#vnext').disabled = viewIdx === list.length - 1;
 }
 function openViewer(i) { viewIdx = i; viewer.hidden = false; document.body.style.overflow = 'hidden'; showView(); $('#vclose').focus(); }
 function closeViewer() { viewer.hidden = true; document.body.style.overflow = ''; }
@@ -347,39 +596,34 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowRight') $('#vnext').click();
 });
 
-// --- toast with undo ---
+// ---------- toast ----------
 let tTimer = 0, undoFn = null;
 function toast(msg, undo) {
-  $('#tmsg').textContent = msg;
-  undoFn = undo || null;
-  $('#tundo').hidden = !undo;
-  $('#toast').classList.add('on');
-  clearTimeout(tTimer);
+  $('#tmsg').textContent = msg; undoFn = undo || null; $('#tundo').hidden = !undo;
+  $('#toast').classList.add('on'); clearTimeout(tTimer);
   tTimer = setTimeout(() => $('#toast').classList.remove('on'), undo ? 7000 : 4500);
 }
 $('#tundo').addEventListener('click', () => { if (undoFn) undoFn(); $('#toast').classList.remove('on'); });
-
 $('#clear').addEventListener('click', () => {
   if (!ta.value.trim()) return;
-  const prev = ta.value;
-  ta.value = ''; update();
+  const prev = ta.value; ta.value = ''; update();
   toast('બધાં નામ સાફ કર્યાં', () => { ta.value = prev; update(); });
 });
 
-ta.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(update, 400); });
-
-ta.value = store.get();
+// ---------- start ----------
+ta.value = ls.get(K_NAMES, '');
+syncUI();
 (async () => {
   try {
-    const img = new Image();
-    img.src = 'card-base.jpg';
-    await img.decode();
-    await Promise.all([document.fonts.load(FONT(25), LEAD), document.fonts.load(FONT(25), 'Aa')]);
-    base = img;
+    let img = null;
+    if (ls.get('katha-invite-custom', false)) {
+      try { const f = await idb.get('custom'); if (f) { img = await loadImg(URL.createObjectURL(f)); custom = true; } } catch (e) {}
+    }
+    if (!img) { img = await loadImg('card-base.jpg'); custom = false; }
+    await Promise.all([document.fonts.load(FONT(25), 'સ્નેહીશ્રી'), document.fonts.load(FONT(25), 'Aa')]);
+    base = img; syncUI();
     await update();
-  } catch (e) {
-    statusEl.textContent = 'કાર્ડ લોડ ન થયું — પેજ ફરી ખોલો';
-  }
+  } catch (e) { statusEl.textContent = 'કાર્ડ લોડ ન થયું — પેજ ફરી ખોલો'; }
 })();
 }
 </script>
