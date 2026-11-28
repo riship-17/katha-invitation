@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>આમંત્રણ કાર્ડ</title>
+<meta name="description" content="શ્રી સત્યનારાયણ કથા – મહેમાનોનાં નામ સાથે આમંત્રણ કાર્ડ બનાવો">
+<meta name="theme-color" content="#5e1117">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23e9780c'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23f7a823'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23ffd24a'/%3E%3C/svg%3E">
+<link rel="preload" href="card-base.jpg" as="image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhai+2:wght@600;700&family=Hind+Vadodara:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, festive and very simple — made for a father sending invitations from his phone
+   IDEA: a puja invitation desk: names go in, a finished card comes out for each guest
+   PICTURE: the cards themselves, hanging under a marigold-and-mango-leaf toran
+   COLOUR/TYPE: kumkum maroon ground, ivory panels, marigold accent; Baloo Bhai 2 + Hind Vadodara
+   LAYOUT: names panel beside the card gallery; stacked (names, then cards) on phones */
+@font-face{font-family:CardGuj;src:url(fonts/guj-bold.woff2) format('woff2');font-weight:700;font-display:block}
+@font-face{font-family:CardLat;src:url(fonts/lat-bold.woff2) format('woff2');font-weight:700;font-display:block}
+:root{color-scheme:light dark;
+  --bg:light-dark(#681219,#24070a);
+  --panel:light-dark(#fffaf1,#371114);
+  --ink:light-dark(#2e0b0b,#f8ebdb);
+  --muted:light-dark(#7a5a4e,#cdae9d);
+  --line:light-dark(#ead6bb,#5a252a);
+  --gold:#f3a51d;--gold-ink:#3a0a05;--cream:#fff2dc;--maroon:#7a0e14}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Hind Vadodara",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.toran{display:block;width:100%;height:64px}
+.head{padding:4px max(5vw,16px) 26px;color:var(--cream)}
+h1{font:700 clamp(32px,5.2vw,48px)/1.05 "Baloo Bhai 2","Hind Vadodara",sans-serif;margin:0 0 8px;text-wrap:balance}
+.sub{margin:0;color:#ffd38a;font-weight:500}
+.wrap{display:grid;gap:24px;padding:0 max(5vw,16px) 56px;max-width:1240px;margin:0 auto}
+@media(min-width:900px){.wrap{grid-template-columns:minmax(0,370px) minmax(0,1fr);align-items:start}.names{position:sticky;top:16px}}
+.panel{background:var(--panel);border-radius:18px;padding:22px;box-shadow:0 10px 30px rgb(0 0 0/.22)}
+label{display:block;font:700 22px/1.2 "Baloo Bhai 2",sans-serif;color:light-dark(var(--maroon),#ffd38a)}
+.hint{margin:6px 0 12px;color:var(--muted);font-size:15px}
+textarea{display:block;width:100%;min-height:230px;resize:vertical;padding:14px 16px;font:500 18px/1.7 "Hind Vadodara",sans-serif;color:var(--ink);background:light-dark(#fff,#2a0b0e);border:2px solid var(--line);border-radius:12px}
+textarea:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:10px 0 14px;flex-wrap:wrap}
+#count{font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:12px;border:0;font:600 17px/1 "Hind Vadodara",sans-serif;cursor:pointer;text-decoration:none}
+.btn.gold{background:var(--gold);color:var(--gold-ink);width:100%}
+.btn.gold:disabled{opacity:.45;cursor:not-allowed}
+.btn.plain{background:light-dark(#f6e8d4,#4a1a1f);color:var(--ink)}
+.btn.send{background:#1f8a4c;color:#fff}
+.btn svg{width:20px;height:20px;flex:none}
+.link{background:none;border:0;color:var(--muted);font:500 15px "Hind Vadodara",sans-serif;text-decoration:underline;cursor:pointer;min-height:44px;padding:0 4px}
+.how{margin:18px 0 0;padding:16px 16px 16px 36px;border-radius:12px;background:light-dark(#fdf0dc,#2a0b0e);font-size:15px;color:var(--ink)}
+.how li+li{margin-top:4px}
+.ghead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;color:var(--cream);margin:0 0 14px;flex-wrap:wrap}
+h2{font:700 26px/1.1 "Baloo Bhai 2",sans-serif;margin:0}
+#status{color:#ffd38a;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:18px}
+@media(max-width:520px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+.card{margin:0;background:var(--panel);border-radius:14px;overflow:hidden;box-shadow:0 8px 22px rgb(0 0 0/.25);display:flex;flex-direction:column}
+.thumb{display:block;padding:0;border:0;background:none;cursor:zoom-in}
+.thumb img{display:block;width:100%;height:auto;aspect-ratio:941/1672}
+.card figcaption{padding:10px 12px 12px;display:flex;flex-direction:column;gap:8px;flex:1}
+.nm{font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto}
+.acts.one{grid-template-columns:1fr}
+.acts .btn{padding:0 8px;font-size:15px;min-height:44px}
+.empty .nm{color:var(--muted);font-weight:500}
+.viewer{position:fixed;inset:0;z-index:10;background:rgb(20 4 6/.92);display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px;padding:12px}
+.viewer[hidden]{display:none}
+.vtop{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--cream)}
+.vname{font-weight:600;font-size:18px;overflow-wrap:anywhere}
+.vimg{display:flex;align-items:center;justify-content:center;min-height:0}
+.vimg img{max-width:100%;max-height:100%;border-radius:8px;box-shadow:0 10px 40px rgb(0 0 0/.5)}
+.vbar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.vbar .btn{min-width:120px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(140%);background:#2e0b0b;color:var(--cream);padding:10px 12px 10px 18px;border-radius:12px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 24px rgb(0 0 0/.35);transition:transform .25s ease;z-index:20;max-width:calc(100vw - 32px)}
+.toast.on{transform:translateX(-50%) translateY(0)}
+.toast button{background:var(--gold);color:var(--gold-ink);border:0;border-radius:8px;min-height:40px;padding:0 12px;font:600 15px "Hind Vadodara",sans-serif;cursor:pointer}
+.toast button[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <svg class="toran" aria-hidden="true">
+    <defs>
+      <pattern id="toran" width="72" height="64" patternUnits="userSpaceOnUse">
+        <path d="M0 7 Q36 17 72 7" fill="none" stroke="#f0c46a" stroke-width="2"/>
+        <path d="M18 11 C9 22 10 38 18 50 C26 38 27 22 18 11Z" fill="#3f8a3a"/>
+        <path d="M18 14 L18 46" stroke="#2c6a2a" stroke-width="1.2"/>
+        <line x1="52" y1="12" x2="52" y2="18" stroke="#f0c46a" stroke-width="2"/>
+        <circle cx="52" cy="30" r="11" fill="#f7a823" stroke="#e46d0c" stroke-width="6" stroke-dasharray="3 2.2"/>
+        <circle cx="52" cy="30" r="4.5" fill="#ffd24a"/>
+        <circle cx="49.5" cy="27.5" r="1.6" fill="#fff3c4" opacity=".8"/>
+      </pattern>
+    </defs>
+    <rect width="100%" height="64" fill="url(#toran)"/>
+  </svg>
+  <div class="head">
+    <h1>આમંત્રણ કાર્ડ બનાવો</h1>
+    <p class="sub">શ્રી સત્યનારાયણ કથા · શનિવાર, ૧૨ ડિસેમ્બર, ૨૦૨૬</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="panel names" aria-label="નામ">
+    <label for="names">મહેમાનોનાં નામ</label>
+    <p class="hint">દરેક લીટીમાં એક નામ લખો. દરેક નામનું અલગ કાર્ડ બનશે અને નામ “સ્નેહીશ્રી” પછી છપાશે.</p>
+    <textarea id="names" rows="9" autocomplete="off" spellcheck="false" placeholder="રમેશભાઈ પટેલ&#10;ગીતાબેન શાહ&#10;મહેશભાઈ તથા પરિવાર"></textarea>
+    <div class="row">
+      <span id="count">હજી કોઈ નામ નથી</span>
+      <button id="clear" class="link" type="button">બધાં નામ સાફ કરો</button>
+    </div>
+    <button id="zip" class="btn gold" type="button" disabled>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>
+      <span>બધા કાર્ડ ડાઉનલોડ કરો (ZIP)</span>
+    </button>
+    <ol class="how">
+      <li>નામ લખો — કાર્ડ તરત તૈયાર થઈ જશે.</li>
+      <li id="howSend">કાર્ડ નીચે <b>મોકલો</b> દબાવો અને WhatsApp માં વ્યક્તિ પસંદ કરો.</li>
+      <li>અથવા <b>ડાઉનલોડ</b> કરીને ફોટો તરીકે મોકલો.</li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="gtitle">
+    <div class="ghead"><h2 id="gtitle">કાર્ડ</h2><span id="status" role="status" aria-live="polite">કાર્ડ લોડ થાય છે…</span></div>
+    <div id="grid" class="grid"></div>
+  </section>
+</main>
+
+<div id="viewer" class="viewer" hidden role="dialog" aria-modal="true" aria-labelledby="vname">
+  <div class="vtop"><span id="vname" class="vname"></span><button id="vclose" class="btn plain" type="button">બંધ કરો ✕</button></div>
+  <div class="vimg"><img id="vimg" alt=""></div>
+  <div class="vbar">
+    <button id="vprev" class="btn plain" type="button">‹ આગળનું</button>
+    <button id="vsend" class="btn send" type="button">મોકલો</button>
+    <button id="vdown" class="btn gold" type="button" style="width:auto">ડાઉનલોડ</button>
+    <button id="vnext" class="btn plain" type="button">પછીનું ›</button>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"><span id="tmsg"></span><button id="tundo" type="button" hidden>પાછું લાવો</button></div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const GU = n => String(n).replace(/\d/g, d => '૦૧૨૩૪૫૬૭૮૯'[d]);
+// Card geometry (pixels on the 941×1672 card): "સ્નેહીશ્રી" starts at x=123 on baseline y=436.
+const CARD = { w: 941, h: 1672, x: 123, y: 436, size: 25, right: 832, min: 15 };
+const LEAD = 'સ્નેહીશ્રી';
+const FONT = s => `700 ${s}px CardGuj, CardLat, sans-serif`;
+const KEY = 'katha-invite-names';
+
+const ta = $('#names'), grid = $('#grid'), count = $('#count'), statusEl = $('#status'), zipBtn = $('#zip');
+const canvas = document.createElement('canvas');
+canvas.width = CARD.w; canvas.height = CARD.h;
+const ctx = canvas.getContext('2d');
+const cache = new Map();           // name -> { blob, url }
+let base = null, job = 0, list = [], viewIdx = 0, timer = 0;
+
+const store = {
+  get() { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } },
+  set(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }
+};
+
+let canShareFiles = false;
+try {
+  const probe = new File([new Blob(['x'], { type: 'image/jpeg' })], 'x.jpg', { type: 'image/jpeg' });
+  canShareFiles = !!(navigator.canShare && navigator.canShare({ files: [probe] }));
+} catch (e) {}
+if (!canShareFiles) { $('#howSend').remove(); $('#vsend').remove(); }
+
+const parse = v => v.split(/\r?\n/).map(s => s.replace(/\s+/g, ' ').trim()).filter(Boolean);
+const safe = s => s.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || 'card';
+const fname = n => `આમંત્રણ - ${safe(n)}.jpg`;
+
+function render(name) {
+  ctx.drawImage(base, 0, 0, CARD.w, CARD.h);
+  ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+  ctx.font = FONT(CARD.size);
+  ctx.fillStyle = '#280804';
+  ctx.fillText(LEAD, CARD.x, CARD.y);
+  if (name) {
+    const x = CARD.x + ctx.measureText(LEAD + ' ').width;
+    const room = CARD.right - x;
+    let s = CARD.size;
+    for (; s > CARD.min; s--) { ctx.font = FONT(s); if (ctx.measureText(name).width <= room) break; }
+    ctx.font = FONT(s);
+    ctx.fillStyle = '#7a0e0a';
+    ctx.fillText(name, x, CARD.y, room);
+  }
+  return new Promise((res, rej) => canvas.toBlob(b => b ? res(b) : rej(new Error('blob')), 'image/jpeg', 0.92));
+}
+
+async function get(name) {
+  let c = cache.get(name);
+  if (!c) { const blob = await render(name); c = { blob, url: URL.createObjectURL(blob) }; cache.set(name, c); }
+  return c;
+}
+
+function mkBtn(label, cls, fn) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'btn ' + cls; b.textContent = label;
+  b.addEventListener('click', fn);
+  return b;
+}
+
+function tile(n, i, c) {
+  const f = document.createElement('figure');
+  f.className = 'card' + (n ? '' : ' empty');
+  const t = document.createElement('button');
+  t.type = 'button'; t.className = 'thumb';
+  t.setAttribute('aria-label', (n || 'નમૂનો') + ' – મોટું જુઓ');
+  const img = new Image(); img.src = c.url; img.alt = ''; img.width = 941; img.height = 1672; img.decoding = 'async';
+  t.append(img);
+  t.addEventListener('click', () => n ? openViewer(i) : ta.focus());
+  const cap = document.createElement('figcaption');
+  const nm = document.createElement('span'); nm.className = 'nm';
+  nm.textContent = n ? `${GU(i + 1)}. ${n}` : 'નમૂનો — ડાબી બાજુ નામ લખો';
+  cap.append(nm);
+  if (n) {
+    const acts = document.createElement('div');
+    acts.className = 'acts' + (canShareFiles ? '' : ' one');
+    if (canShareFiles) acts.append(mkBtn('મોકલો', 'send', () => share(n)));
+    acts.append(mkBtn('ડાઉનલોડ', 'plain', () => download(n)));
+    cap.append(acts);
+  }
+  f.append(t, cap);
+  return f;
+}
+
+async function update() {
+  const my = ++job;
+  list = parse(ta.value);
+  store.set(ta.value);
+  count.textContent = list.length ? `${GU(list.length)} કાર્ડ તૈયાર` : 'હજી કોઈ નામ નથી';
+  zipBtn.disabled = !list.length;
+  if (!base) return;
+  const shown = list.length ? list : [''];
+  const fresh = shown.filter(n => !cache.has(n)).length;
+  if (fresh > 3) statusEl.textContent = 'કાર્ડ તૈયાર થાય છે…';
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < shown.length; i++) {
+    const c = await get(shown[i]);
+    if (my !== job) return;
+    frag.append(tile(shown[i], i, c));
+  }
+  grid.replaceChildren(frag);
+  statusEl.textContent = list.length ? 'કાર્ડ પર દબાવીને મોટું જુઓ' : '';
+  const keep = new Set(shown);
+  for (const [k, v] of cache) if (!keep.has(k)) { URL.revokeObjectURL(v.url); cache.delete(k); }
+}
+
+async function share(n) {
+  try {
+    const c = await get(n);
+    await navigator.share({ files: [new File([c.blob], fname(n), { type: 'image/jpeg' })] });
+  } catch (e) {
+    if (e && e.name === 'AbortError') return;
+    toast('મોકલી ન શકાયું — ડાઉનલોડ કરીને WhatsApp માં ફોટો તરીકે મોકલો');
+  }
+}
+
+async function download(n) {
+  const c = await get(n);
+  saveBlob(c.blob, fname(n));
+}
+
+function saveBlob(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = name; a.rel = 'noopener';
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+
+// --- minimal ZIP writer (stored, UTF-8 names) ---
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = b => { let c = ~0; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return ~c >>> 0; };
+async function makeZip(files) {
+  const enc = new TextEncoder(), parts = [], central = [];
+  let off = 0;
+  for (const f of files) {
+    const data = new Uint8Array(await f.blob.arrayBuffer()), nm = enc.encode(f.name), crc = crc32(data);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true);
+    h.setUint16(10, 0, true); h.setUint16(12, 0x5B81, true);
+    h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true);
+    h.setUint16(26, nm.length, true);
+    parts.push(h, nm, data);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true);
+    c.setUint16(12, 0, true); c.setUint16(14, 0x5B81, true);
+    c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true);
+    c.setUint16(28, nm.length, true); c.setUint32(42, off, true);
+    central.push(c, nm);
+    off += 30 + nm.length + data.length;
+  }
+  const size = central.reduce((a, p) => a + p.byteLength, 0);
+  const e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true);
+  e.setUint32(12, size, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...central, e], { type: 'application/zip' });
+}
+
+zipBtn.addEventListener('click', async () => {
+  if (!list.length) return;
+  zipBtn.disabled = true;
+  const label = zipBtn.querySelector('span'), old = label.textContent;
+  label.textContent = 'ZIP તૈયાર થાય છે…';
+  try {
+    const files = [];
+    for (let i = 0; i < list.length; i++) {
+      const c = await get(list[i]);
+      files.push({ name: `${String(i + 1).padStart(2, '0')} - ${safe(list[i])}.jpg`, blob: c.blob });
+    }
+    saveBlob(await makeZip(files), 'સત્યનારાયણ કથા આમંત્રણ કાર્ડ.zip');
+  } catch (e) {
+    toast('ZIP બની શકી નહીં — એક-એક કાર્ડ ડાઉનલોડ કરો');
+  } finally {
+    label.textContent = old; zipBtn.disabled = !list.length;
+  }
+});
+
+// --- big viewer ---
+const viewer = $('#viewer');
+async function showView() {
+  const n = list[viewIdx]; if (n === undefined) return;
+  const c = await get(n);
+  $('#vimg').src = c.url;
+  $('#vname').textContent = `${GU(viewIdx + 1)} / ${GU(list.length)} · ${n}`;
+  $('#vprev').disabled = viewIdx === 0;
+  $('#vnext').disabled = viewIdx === list.length - 1;
+}
+function openViewer(i) { viewIdx = i; viewer.hidden = false; document.body.style.overflow = 'hidden'; showView(); $('#vclose').focus(); }
+function closeViewer() { viewer.hidden = true; document.body.style.overflow = ''; }
+$('#vclose').addEventListener('click', closeViewer);
+$('#vprev').addEventListener('click', () => { if (viewIdx > 0) { viewIdx--; showView(); } });
+$('#vnext').addEventListener('click', () => { if (viewIdx < list.length - 1) { viewIdx++; showView(); } });
+$('#vdown').addEventListener('click', () => download(list[viewIdx]));
+const vsend = $('#vsend'); if (vsend) vsend.addEventListener('click', () => share(list[viewIdx]));
+viewer.addEventListener('click', e => { if (e.target === viewer || e.target.classList.contains('vimg')) closeViewer(); });
+document.addEventListener('keydown', e => {
+  if (viewer.hidden) return;
+  if (e.key === 'Escape') closeViewer();
+  if (e.key === 'ArrowLeft') $('#vprev').click();
+  if (e.key === 'ArrowRight') $('#vnext').click();
+});
+
+// --- toast with undo ---
+let tTimer = 0, undoFn = null;
+function toast(msg, undo) {
+  $('#tmsg').textContent = msg;
+  undoFn = undo || null;
+  $('#tundo').hidden = !undo;
+  $('#toast').classList.add('on');
+  clearTimeout(tTimer);
+  tTimer = setTimeout(() => $('#toast').classList.remove('on'), undo ? 7000 : 4500);
+}
+$('#tundo').addEventListener('click', () => { if (undoFn) undoFn(); $('#toast').classList.remove('on'); });
+
+$('#clear').addEventListener('click', () => {
+  if (!ta.value.trim()) return;
+  const prev = ta.value;
+  ta.value = ''; update();
+  toast('બધાં નામ સાફ કર્યાં', () => { ta.value = prev; update(); });
+});
+
+ta.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(update, 400); });
+
+ta.value = store.get();
+(async () => {
+  try {
+    const img = new Image();
+    img.src = 'card-base.jpg';
+    await img.decode();
+    await Promise.all([document.fonts.load(FONT(25), LEAD), document.fonts.load(FONT(25), 'Aa')]);
+    base = img;
+    await update();
+  } catch (e) {
+    statusEl.textContent = 'કાર્ડ લોડ ન થયું — પેજ ફરી ખોલો';
+  }
+})();
+}
+</script>
+</body>
+</html>
