@@ -163,8 +163,7 @@ h2{font:700 26px/1.1 "Baloo Bhai 2",sans-serif;margin:0}
     <div class="part">
       <div class="step"><span class="num">૨</span><h3>કાર્ડ પસંદ કરો</h3></div>
       <div class="tpls" role="group" aria-label="કાર્ડ">
-        <button type="button" class="tpl" data-tpl="big" aria-pressed="false"><img src="card-base.jpg" alt=""><span>મોટું કાર્ડ</span></button>
-        <button type="button" class="tpl" data-tpl="small" aria-pressed="false"><img src="card-small.jpg" alt=""><span>નાનું કાર્ડ</span></button>
+        <button type="button" class="tpl" data-tpl="big" aria-pressed="false"><img src="card-base.jpg" alt=""><span>કથાનું કાર્ડ</span></button>
         <button type="button" class="tpl" data-tpl="custom" aria-pressed="false" hidden><img id="customThumb" alt=""><span>તમારો ફોટો</span></button>
       </div>
       <p class="hint">બીજું કાર્ડ વાપરવું હોય તો તેનો ફોટો અપલોડ કરો — દરેક નામ એ જ ફોટા પર છપાશે. ફોટો આ ફોનમાં જ સચવાશે.</p>
@@ -241,12 +240,11 @@ const FONT = s => `700 ${s}px CardGuj, CardLat, sans-serif`;
 const SAMPLE = 'રમેશભાઈ પટેલ';
 const K_NAMES = 'katha-invite-names', K_SET = 'katha-invite-settings';
 const TEMPLATES = {
-  big:   { src: 'card-base.jpg',  defaults: { x: 123 / 941, y: 436 / 1672, size: 25, align: 'left', color: '#7a0e0a', prefixColor: '#280804', usePrefix: true } },
-  small: { src: 'card-small.jpg', defaults: { x: 0.5, y: 346 / 1254, size: 33, align: 'center', color: '#7a0e0a', prefixColor: '#280804', usePrefix: true, maxW: 0.8 } }
+  big: { src: 'card-base.jpg', defaults: { x: 0.5, y: 498 / 1672, size: 40, align: 'center', color: '#7a0e0a', prefixColor: '#280804', usePrefix: true, maxW: 0.8 } }
 };
 const CUSTOM_DEFAULTS = { x: 0.5, y: 0.32, size: 34, align: 'center', color: '#7a0e0a', prefixColor: '#7a0e0a', usePrefix: true };
 const defaultsFor = t => Object.assign({}, t === 'custom' ? CUSTOM_DEFAULTS : TEMPLATES[t].defaults);
-const setKey = t => 'katha-invite-set-' + t;
+const setKey = t => 'katha-invite-set-' + t + (t === 'big' ? '-v2' : '');   // v2: name centred in the new layout
 const SWATCHES = [
   { color: '#7a0e0a', prefixColor: '#280804', label: 'મરૂન' },
   { color: '#000000', prefixColor: '#000000', label: 'કાળો' },
@@ -676,9 +674,10 @@ ta.value = ls.get(K_NAMES, '');
   const old = ls.get(K_SET, null);
   if (!old) return;
   const wasCustom = ls.get('katha-invite-custom', false);
-  const t = wasCustom ? 'custom' : 'big';
-  if (!ls.get(setKey(t), null)) ls.set(setKey(t), old);
-  if (wasCustom && !ls.get('katha-invite-template', null)) ls.set('katha-invite-template', 'custom');
+  if (wasCustom) {
+    if (!ls.get(setKey('custom'), null)) ls.set(setKey('custom'), old);
+    if (!ls.get('katha-invite-template', null)) ls.set('katha-invite-template', 'custom');
+  }
   try { localStorage.removeItem(K_SET); localStorage.removeItem('katha-invite-custom'); } catch (e) {}
 })();
 syncUI();
@@ -687,7 +686,7 @@ syncUI();
     await Promise.all([document.fonts.load(FONT(25), 'સ્નેહીશ્રી'), document.fonts.load(FONT(25), 'Aa')]);
     try { const c = await imageFor('custom'); showCustomChoice(c); } catch (e) {}
     let t = ls.get('katha-invite-template', 'big');
-    if (t === 'custom' && !imgs.custom) t = 'big';
+    if (!(t === 'big' || (t === 'custom' && imgs.custom))) t = 'big';
     await selectTpl(t);
   } catch (e) { statusEl.textContent = 'કાર્ડ લોડ ન થયું — પેજ ફરી ખોલો'; }
 })();
