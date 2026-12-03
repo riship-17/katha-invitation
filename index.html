@@ -80,6 +80,11 @@ output{font:700 18px "Hind Vadodara",sans-serif;min-width:2.5em;text-align:right
 .swatches{display:flex;gap:8px}
 .sw{width:36px;height:36px;border-radius:50%;border:3px solid var(--line);cursor:pointer;padding:0}
 .sw[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 2px var(--maroon)}
+.tpls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 4px}
+.tpl{display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 6px 8px;border:3px solid var(--line);border-radius:12px;background:var(--soft);color:var(--ink);font:600 14px/1.2 "Hind Vadodara",sans-serif;cursor:pointer}
+.tpl[hidden]{display:none}
+.tpl img{width:100%;height:104px;object-fit:contain}
+.tpl[aria-pressed=true]{border-color:var(--maroon);box-shadow:0 0 0 2px var(--gold)}
 .file{position:relative}
 .file input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
 .how{margin:18px 0 0;padding:14px 14px 14px 34px;border-radius:12px;background:var(--soft);font-size:15px}
@@ -107,7 +112,7 @@ h2{font:700 26px/1.1 "Baloo Bhai 2",sans-serif;margin:0}
 .vbar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .vbar .btn{min-width:120px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(160%);background:#2e0b0b;color:var(--cream);padding:10px 12px 10px 18px;border-radius:12px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 24px rgb(0 0 0/.35);transition:transform .25s ease;z-index:20;max-width:calc(100vw - 32px)}
-.toast.on{transform:translateX(-50%) translateY(0)}
+.toast{visibility:hidden}.toast.on{transform:translateX(-50%) translateY(0);visibility:visible}
 .toast button{background:var(--gold);color:var(--gold-ink);border:0;border-radius:8px;min-height:40px;padding:0 12px;font:600 15px "Hind Vadodara",sans-serif;cursor:pointer;flex:none}
 .toast button[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
@@ -156,7 +161,22 @@ h2{font:700 26px/1.1 "Baloo Bhai 2",sans-serif;margin:0}
     </div>
 
     <div class="part">
-      <div class="step"><span class="num">૨</span><h3>નામની સાઇઝ અને જગ્યા</h3></div>
+      <div class="step"><span class="num">૨</span><h3>કાર્ડ પસંદ કરો</h3></div>
+      <div class="tpls" role="group" aria-label="કાર્ડ">
+        <button type="button" class="tpl" data-tpl="big" aria-pressed="false"><img src="card-base.jpg" alt=""><span>મોટું કાર્ડ</span></button>
+        <button type="button" class="tpl" data-tpl="small" aria-pressed="false"><img src="card-small.jpg" alt=""><span>નાનું કાર્ડ</span></button>
+        <button type="button" class="tpl" data-tpl="custom" aria-pressed="false" hidden><img id="customThumb" alt=""><span>તમારો ફોટો</span></button>
+      </div>
+      <p class="hint">બીજું કાર્ડ વાપરવું હોય તો તેનો ફોટો અપલોડ કરો — દરેક નામ એ જ ફોટા પર છપાશે. ફોટો આ ફોનમાં જ સચવાશે.</p>
+      <label class="btn maroon sm file">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>
+        <span>ફોટો અપલોડ કરો</span>
+        <input type="file" id="upload" accept="image/*">
+      </label>
+    </div>
+
+    <div class="part">
+      <div class="step"><span class="num">૩</span><h3>નામની સાઇઝ અને જગ્યા</h3></div>
       <div class="slider">
         <span>નાનું</span>
         <input type="range" id="size" min="14" max="60" step="1" value="25" aria-label="નામની સાઇઝ">
@@ -176,20 +196,6 @@ h2{font:700 26px/1.1 "Baloo Bhai 2",sans-serif;margin:0}
         <label class="check"><input type="checkbox" id="usePrefix" checked> નામ પહેલાં “સ્નેહીશ્રી”</label>
         <button id="resetPos" class="link" type="button">મૂળ સેટિંગ</button>
       </div>
-    </div>
-
-    <div class="part">
-      <div class="step"><span class="num">૩</span><h3>કાર્ડનો ફોટો</h3></div>
-      <p class="hint">બીજું કાર્ડ વાપરવું હોય તો તેનો ફોટો અપલોડ કરો — દરેક નામ એ જ ફોટા પર છપાશે. ફોટો આ ફોનમાં જ સચવાશે.</p>
-      <div class="row">
-        <label class="btn maroon sm file">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>
-          <span>ફોટો અપલોડ કરો</span>
-          <input type="file" id="upload" accept="image/*">
-        </label>
-        <button id="useDefault" class="link" type="button" hidden>સત્યનારાયણ કથાનું કાર્ડ પાછું વાપરો</button>
-      </div>
-      <p id="cardName" class="hint" style="margin:0">હાલનું કાર્ડ: શ્રી સત્યનારાયણ કથા</p>
     </div>
 
     <button id="sendAll" class="btn send wide" type="button" hidden>
@@ -234,8 +240,13 @@ const REF_W = 941;                       // sizes are measured on a 941-px-wide 
 const FONT = s => `700 ${s}px CardGuj, CardLat, sans-serif`;
 const SAMPLE = 'રમેશભાઈ પટેલ';
 const K_NAMES = 'katha-invite-names', K_SET = 'katha-invite-settings';
-const DEFAULTS = { x: 123 / 941, y: 436 / 1672, size: 25, align: 'left', color: '#7a0e0a', prefixColor: '#280804', usePrefix: true };
+const TEMPLATES = {
+  big:   { src: 'card-base.jpg',  defaults: { x: 123 / 941, y: 436 / 1672, size: 25, align: 'left', color: '#7a0e0a', prefixColor: '#280804', usePrefix: true } },
+  small: { src: 'card-small.jpg', defaults: { x: 0.5, y: 346 / 1254, size: 33, align: 'center', color: '#7a0e0a', prefixColor: '#280804', usePrefix: true, maxW: 0.8 } }
+};
 const CUSTOM_DEFAULTS = { x: 0.5, y: 0.32, size: 34, align: 'center', color: '#7a0e0a', prefixColor: '#7a0e0a', usePrefix: true };
+const defaultsFor = t => Object.assign({}, t === 'custom' ? CUSTOM_DEFAULTS : TEMPLATES[t].defaults);
+const setKey = t => 'katha-invite-set-' + t;
 const SWATCHES = [
   { color: '#7a0e0a', prefixColor: '#280804', label: 'મરૂન' },
   { color: '#000000', prefixColor: '#000000', label: 'કાળો' },
@@ -263,8 +274,9 @@ const idb = (() => {
   return { get: k => run('readonly', s => s.get(k)), set: (k, v) => run('readwrite', s => s.put(v, k)), del: k => run('readwrite', s => s.delete(k)) };
 })();
 
-let st = Object.assign({}, DEFAULTS, ls.get(K_SET, {}));
-let base = null, custom = false, job = 0, list = [], viewIdx = 0, timer = 0, ver = 0;
+let tpl = 'big', st = defaultsFor('big');
+const imgs = {};
+let base = null, job = 0, list = [], viewIdx = 0, timer = 0, ver = 0;
 const cache = new Map();
 
 let canShareFiles = false;
@@ -288,7 +300,7 @@ function drawCard(ctx, W, H, name, marker) {
   ctx.font = FONT(size);
   const preW = pre ? ctx.measureText(pre).width : 0;
   const gap = pre && name ? ctx.measureText(' ').width : 0;
-  const limit = st.align === 'center' ? Math.max(60 * k, 2 * Math.min(x, W - x) - 0.04 * W) : Math.max(60 * k, W * 0.885 - x);
+  const limit = st.maxW ? st.maxW * W : st.align === 'center' ? Math.max(60 * k, 2 * Math.min(x, W - x) - 0.04 * W) : Math.max(60 * k, W * 0.885 - x);
   const room = Math.max(30 * k, limit - preW - gap);
   let s = size;
   if (name) { ctx.font = FONT(s); while (s > size * 0.6 && ctx.measureText(name).width > room) { s -= Math.max(0.5, size * 0.02); ctx.font = FONT(s); } }
@@ -340,7 +352,7 @@ const sw = $('#swatches');
 SWATCHES.forEach(o => {
   const b = document.createElement('button');
   b.type = 'button'; b.className = 'sw'; b.style.background = o.color; b.title = o.label; b.setAttribute('aria-label', o.label);
-  b.addEventListener('click', () => { st.color = o.color; st.prefixColor = custom ? o.color : o.prefixColor; settingsChanged(); });
+  b.addEventListener('click', () => { st.color = o.color; st.prefixColor = tpl === 'custom' ? o.color : o.prefixColor; settingsChanged(); });
   sw.append(b);
 });
 function syncUI() {
@@ -348,39 +360,50 @@ function syncUI() {
   document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.align === st.align)));
   [...sw.children].forEach((b, i) => b.setAttribute('aria-pressed', String(SWATCHES[i].color === st.color)));
   $('#usePrefix').checked = st.usePrefix;
-  $('#useDefault').hidden = !custom;
-  $('#cardName').textContent = custom ? 'હાલનું કાર્ડ: તમે અપલોડ કરેલો ફોટો' : 'હાલનું કાર્ડ: શ્રી સત્યનારાયણ કથા';
+  document.querySelectorAll('.tpl').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tpl === tpl)));
 }
 let sTimer = 0;
 function settingsChanged() {
-  ls.set(K_SET, st); syncUI(); drawSetup();
+  ls.set(setKey(tpl), st); syncUI(); drawSetup();
   clearTimeout(sTimer); sTimer = setTimeout(() => { ver++; update(); }, 250);
 }
 sizeIn.addEventListener('input', () => { st.size = +sizeIn.value; settingsChanged(); });
 document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => { st.align = b.dataset.align; settingsChanged(); }));
 $('#usePrefix').addEventListener('change', e => { st.usePrefix = e.target.checked; settingsChanged(); });
-$('#resetPos').addEventListener('click', () => { st = Object.assign({}, custom ? CUSTOM_DEFAULTS : DEFAULTS); settingsChanged(); });
+$('#resetPos').addEventListener('click', () => { st = defaultsFor(tpl); settingsChanged(); });
 
 // ---------- card picture ----------
 function loadImg(src) { const i = new Image(); i.src = src; return i.decode().then(() => i); }
+async function imageFor(t) {
+  if (imgs[t]) return imgs[t];
+  let img;
+  if (t === 'custom') { const f = await idb.get('custom'); if (!f) throw new Error('none'); img = await loadImg(URL.createObjectURL(f)); }
+  else img = await loadImg(TEMPLATES[t].src);
+  return (imgs[t] = img);
+}
+async function selectTpl(t) {
+  base = await imageFor(t);
+  tpl = t; ls.set('katha-invite-template', t);
+  st = Object.assign(defaultsFor(t), ls.get(setKey(t), {}));
+  syncUI(); drawSetup(); ver++; update();
+}
+document.querySelectorAll('.tpl').forEach(b => b.addEventListener('click', () => {
+  selectTpl(b.dataset.tpl).catch(() => toast('કાર્ડ ખૂલ્યું નહીં — ફરી પ્રયાસ કરો'));
+}));
+function showCustomChoice(img) { const b = $('.tpl[data-tpl=custom]'); b.hidden = false; $('#customThumb').src = img.src; }
 $('#upload').addEventListener('change', async e => {
   const f = e.target.files && e.target.files[0]; e.target.value = '';
   if (!f) return;
   try {
     const img = await loadImg(URL.createObjectURL(f));
-    base = img; custom = true;
+    imgs.custom = img;
     try { await idb.set('custom', f); } catch (er) {}
-    st = Object.assign({}, CUSTOM_DEFAULTS); ls.set('katha-invite-custom', true);
-    settingsChanged();
+    ls.set(setKey('custom'), CUSTOM_DEFAULTS);
+    showCustomChoice(img);
+    await selectTpl('custom');
     toast('કાર્ડ બદલાયું — હવે કાર્ડ પર ટેપ કરીને નામની જગ્યા પસંદ કરો');
     setupC.scrollIntoView({ behavior: 'smooth', block: 'center' });
   } catch (er) { toast('આ ફોટો ખૂલ્યો નહીં — JPG કે PNG ફોટો પસંદ કરો'); }
-});
-$('#useDefault').addEventListener('click', async () => {
-  base = await loadImg('card-base.jpg'); custom = false;
-  try { await idb.del('custom'); } catch (er) {}
-  ls.set('katha-invite-custom', false);
-  st = Object.assign({}, DEFAULTS); settingsChanged();
 });
 
 // ---------- gallery ----------
@@ -648,17 +671,24 @@ $('#clear').addEventListener('click', () => {
 
 // ---------- start ----------
 ta.value = ls.get(K_NAMES, '');
+// carry over settings saved by the earlier version of the page
+(() => {
+  const old = ls.get(K_SET, null);
+  if (!old) return;
+  const wasCustom = ls.get('katha-invite-custom', false);
+  const t = wasCustom ? 'custom' : 'big';
+  if (!ls.get(setKey(t), null)) ls.set(setKey(t), old);
+  if (wasCustom && !ls.get('katha-invite-template', null)) ls.set('katha-invite-template', 'custom');
+  try { localStorage.removeItem(K_SET); localStorage.removeItem('katha-invite-custom'); } catch (e) {}
+})();
 syncUI();
 (async () => {
   try {
-    let img = null;
-    if (ls.get('katha-invite-custom', false)) {
-      try { const f = await idb.get('custom'); if (f) { img = await loadImg(URL.createObjectURL(f)); custom = true; } } catch (e) {}
-    }
-    if (!img) { img = await loadImg('card-base.jpg'); custom = false; }
     await Promise.all([document.fonts.load(FONT(25), 'સ્નેહીશ્રી'), document.fonts.load(FONT(25), 'Aa')]);
-    base = img; syncUI();
-    await update();
+    try { const c = await imageFor('custom'); showCustomChoice(c); } catch (e) {}
+    let t = ls.get('katha-invite-template', 'big');
+    if (t === 'custom' && !imgs.custom) t = 'big';
+    await selectTpl(t);
   } catch (e) { statusEl.textContent = 'કાર્ડ લોડ ન થયું — પેજ ફરી ખોલો'; }
 })();
 }
