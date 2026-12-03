@@ -81,6 +81,8 @@ output{font:700 18px "Hind Vadodara",sans-serif;min-width:2.5em;text-align:right
 .sw{width:36px;height:36px;border-radius:50%;border:3px solid var(--line);cursor:pointer;padding:0}
 .sw[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 2px var(--maroon)}
 .tpls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 4px}
+.pair{display:flex;gap:3px;width:100%;height:104px}.pair img{width:50%;height:100%;object-fit:contain}
+.seg[hidden]{display:none}.editseg{margin:4px 0 8px}
 .tpl{display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 6px 8px;border:3px solid var(--line);border-radius:12px;background:var(--soft);color:var(--ink);font:600 14px/1.2 "Hind Vadodara",sans-serif;cursor:pointer}
 .tpl[hidden]{display:none}
 .tpl img{width:100%;height:104px;object-fit:contain}
@@ -163,7 +165,9 @@ h2{font:700 26px/1.1 "Baloo Bhai 2",sans-serif;margin:0}
     <div class="part">
       <div class="step"><span class="num">૨</span><h3>કાર્ડ પસંદ કરો</h3></div>
       <div class="tpls" role="group" aria-label="કાર્ડ">
-        <button type="button" class="tpl" data-tpl="big" aria-pressed="false"><img src="card-base.jpg" alt=""><span>કથાનું કાર્ડ</span></button>
+        <button type="button" class="tpl" data-tpl="full" aria-pressed="false"><img src="card-full.jpg" alt=""><span>પૂરું કાર્ડ</span></button>
+        <button type="button" class="tpl" data-tpl="big" aria-pressed="false"><img src="card-base.jpg" alt=""><span>ટૂંકું કાર્ડ</span></button>
+        <button type="button" class="tpl" data-tpl="both" aria-pressed="false"><span class="pair"><img src="card-full.jpg" alt=""><img src="card-base.jpg" alt=""></span><span>બંને કાર્ડ</span></button>
         <button type="button" class="tpl" data-tpl="custom" aria-pressed="false" hidden><img id="customThumb" alt=""><span>તમારો ફોટો</span></button>
       </div>
       <p class="hint">બીજું કાર્ડ વાપરવું હોય તો તેનો ફોટો અપલોડ કરો — દરેક નામ એ જ ફોટા પર છપાશે. ફોટો આ ફોનમાં જ સચવાશે.</p>
@@ -176,6 +180,10 @@ h2{font:700 26px/1.1 "Baloo Bhai 2",sans-serif;margin:0}
 
     <div class="part">
       <div class="step"><span class="num">૩</span><h3>નામની સાઇઝ અને જગ્યા</h3></div>
+      <div class="seg editseg" id="editSeg" role="group" aria-label="કયા કાર્ડનું સેટિંગ" hidden>
+        <button type="button" data-edit="full" aria-pressed="true">પૂરું કાર્ડ</button>
+        <button type="button" data-edit="big" aria-pressed="false">ટૂંકું કાર્ડ</button>
+      </div>
       <div class="slider">
         <span>નાનું</span>
         <input type="range" id="size" min="14" max="60" step="1" value="25" aria-label="નામની સાઇઝ">
@@ -238,13 +246,14 @@ const GU = n => String(n).replace(/\d/g, d => '૦૧૨૩૪૫૬૭૮૯'[d
 const REF_W = 941;                       // sizes are measured on a 941-px-wide card
 const FONT = s => `700 ${s}px CardGuj, CardLat, sans-serif`;
 const SAMPLE = 'રમેશભાઈ પટેલ';
-const K_NAMES = 'katha-invite-names', K_SET = 'katha-invite-settings';
+const K_NAMES = 'katha-invite-names', K_SET = 'katha-invite-settings', K_MODE = 'katha-invite-mode';
 const TEMPLATES = {
-  big: { src: 'card-base.jpg', defaults: { x: 0.5, y: 498 / 1672, size: 40, align: 'center', color: '#7a0e0a', prefixColor: '#280804', usePrefix: true, maxW: 0.8 } }
+  full: { src: 'card-full.jpg', label: 'પૂરું', defaults: { x: 123 / 941, y: 436 / 1672, size: 25, align: 'left', color: '#7a0e0a', prefixColor: '#280804', usePrefix: true } },
+  big:  { src: 'card-base.jpg', label: 'ટૂંકું', defaults: { x: 0.5, y: 498 / 1672, size: 40, align: 'center', color: '#7a0e0a', prefixColor: '#280804', usePrefix: true, maxW: 0.8 } }
 };
 const CUSTOM_DEFAULTS = { x: 0.5, y: 0.32, size: 34, align: 'center', color: '#7a0e0a', prefixColor: '#7a0e0a', usePrefix: true };
 const defaultsFor = t => Object.assign({}, t === 'custom' ? CUSTOM_DEFAULTS : TEMPLATES[t].defaults);
-const setKey = t => 'katha-invite-set-' + t + (t === 'big' ? '-v2' : '');   // v2: name centred in the new layout
+const setKey = t => 'katha-invite-set-' + t + (t === 'big' ? '-v2' : '');
 const SWATCHES = [
   { color: '#7a0e0a', prefixColor: '#280804', label: 'મરૂન' },
   { color: '#000000', prefixColor: '#000000', label: 'કાળો' },
@@ -272,9 +281,12 @@ const idb = (() => {
   return { get: k => run('readonly', s => s.get(k)), set: (k, v) => run('readwrite', s => s.put(v, k)), del: k => run('readwrite', s => s.delete(k)) };
 })();
 
-let tpl = 'big', st = defaultsFor('big');
-const imgs = {};
-let base = null, job = 0, list = [], viewIdx = 0, timer = 0, ver = 0;
+// mode: which card(s) to make — 'full', 'big', 'both' or 'custom'; editTpl: which card the size/position controls change
+let mode = 'both', editTpl = 'full';
+const sets = {}, imgs = {};
+const setFor = t => sets[t] || (sets[t] = Object.assign(defaultsFor(t), ls.get(setKey(t), {})));
+const active = () => mode === 'both' ? ['full', 'big'] : [mode];
+let job = 0, list = [], items = [], viewIdx = 0, timer = 0, ver = 0;
 const cache = new Map();
 
 let canShareFiles = false;
@@ -286,12 +298,13 @@ if (!canShareFiles) { $('#howSend').remove(); $('#vsend').remove(); }
 
 const parse = v => v.split(/\r?\n/).map(s => s.replace(/\s+/g, ' ').trim()).filter(Boolean);
 const safe = s => s.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || 'card';
-const fname = n => `આમંત્રણ - ${safe(n)}.jpg`;
+const tag = it => mode === 'both' && TEMPLATES[it.t] ? ` (${TEMPLATES[it.t].label})` : '';
+const fname = it => `આમંત્રણ - ${safe(it.n)}${tag(it)}.jpg`;
 
 // ---------- drawing ----------
-function drawCard(ctx, W, H, name, marker) {
+function drawCard(ctx, W, H, name, marker, img, st) {
   ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
-  ctx.drawImage(base, 0, 0, W, H);
+  ctx.drawImage(img, 0, 0, W, H);
   const k = W / REF_W, size = st.size * k, x = st.x * W, y = st.y * H;
   const pre = st.usePrefix ? 'સ્નેહીશ્રી' : '';
   ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
@@ -314,63 +327,69 @@ function drawCard(ctx, W, H, name, marker) {
 }
 
 const out = document.createElement('canvas'), octx = out.getContext('2d');
-function outSize() { const w = Math.min(base.naturalWidth || base.width, 2000); return [w, Math.round(w * (base.naturalHeight || base.height) / (base.naturalWidth || base.width))]; }
-function render(name) {
-  const [W, H] = outSize(); out.width = W; out.height = H;
-  drawCard(octx, W, H, name, false);
+const natural = img => [img.naturalWidth || img.width, img.naturalHeight || img.height];
+function render(it) {
+  const img = imgs[it.t], [bw, bh] = natural(img);
+  const W = Math.min(bw, 2000), H = Math.round(W * bh / bw);
+  out.width = W; out.height = H;
+  drawCard(octx, W, H, it.n, false, img, setFor(it.t));
   return new Promise((res, rej) => out.toBlob(b => b ? res(b) : rej(new Error('blob')), 'image/jpeg', 0.92));
 }
-async function get(name) {
-  const key = ver + '|' + name;
+const keyOf = it => ver + '|' + it.t + '|' + it.n;
+async function get(it) {
+  const key = keyOf(it);
   let c = cache.get(key);
-  if (!c) { const blob = await render(name); c = { blob, url: URL.createObjectURL(blob) }; cache.set(key, c); }
+  if (!c) { const blob = await render(it); c = { blob, url: URL.createObjectURL(blob) }; cache.set(key, c); }
   return c;
 }
 
 const setupC = $('#setup'), sctx = setupC.getContext('2d');
 function drawSetup() {
-  if (!base) return;
+  const img = imgs[editTpl]; if (!img) return;
   const cssW = setupC.clientWidth || 300, dpr = Math.min(devicePixelRatio || 1, 2);
-  const bw = base.naturalWidth || base.width, bh = base.naturalHeight || base.height;
+  const [bw, bh] = natural(img);
   const W = Math.round(cssW * dpr), H = Math.round(W * bh / bw);
   if (setupC.width !== W || setupC.height !== H) { setupC.width = W; setupC.height = H; }
-  drawCard(sctx, W, H, list[0] || SAMPLE, true);
+  drawCard(sctx, W, H, list[0] || SAMPLE, true, img, setFor(editTpl));
 }
 new ResizeObserver(drawSetup).observe(setupC);
 setupC.addEventListener('click', e => {
-  const r = setupC.getBoundingClientRect();
+  const r = setupC.getBoundingClientRect(), st = setFor(editTpl);
   st.x = Math.min(0.98, Math.max(0.02, (e.clientX - r.left) / r.width));
   st.y = Math.min(0.99, Math.max(0.02, (e.clientY - r.top) / r.height));
   settingsChanged();
 });
 
 // ---------- settings UI ----------
-const sizeIn = $('#size'), sizeOut = $('#sizeOut');
-const sw = $('#swatches');
+const sizeIn = $('#size'), sizeOut = $('#sizeOut'), sw = $('#swatches');
 SWATCHES.forEach(o => {
   const b = document.createElement('button');
   b.type = 'button'; b.className = 'sw'; b.style.background = o.color; b.title = o.label; b.setAttribute('aria-label', o.label);
-  b.addEventListener('click', () => { st.color = o.color; st.prefixColor = tpl === 'custom' ? o.color : o.prefixColor; settingsChanged(); });
+  b.addEventListener('click', () => { const st = setFor(editTpl); st.color = o.color; st.prefixColor = editTpl === 'custom' ? o.color : o.prefixColor; settingsChanged(); });
   sw.append(b);
 });
 function syncUI() {
+  const st = setFor(editTpl);
   sizeIn.value = st.size; sizeOut.textContent = GU(st.size);
-  document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.align === st.align)));
+  document.querySelectorAll('.seg button[data-align]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.align === st.align)));
   [...sw.children].forEach((b, i) => b.setAttribute('aria-pressed', String(SWATCHES[i].color === st.color)));
   $('#usePrefix').checked = st.usePrefix;
-  document.querySelectorAll('.tpl').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tpl === tpl)));
+  document.querySelectorAll('.tpl').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tpl === mode)));
+  $('#editSeg').hidden = mode !== 'both';
+  document.querySelectorAll('#editSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.edit === editTpl)));
 }
 let sTimer = 0;
 function settingsChanged() {
-  ls.set(setKey(tpl), st); syncUI(); drawSetup();
+  ls.set(setKey(editTpl), setFor(editTpl)); syncUI(); drawSetup();
   clearTimeout(sTimer); sTimer = setTimeout(() => { ver++; update(); }, 250);
 }
-sizeIn.addEventListener('input', () => { st.size = +sizeIn.value; settingsChanged(); });
-document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => { st.align = b.dataset.align; settingsChanged(); }));
-$('#usePrefix').addEventListener('change', e => { st.usePrefix = e.target.checked; settingsChanged(); });
-$('#resetPos').addEventListener('click', () => { st = defaultsFor(tpl); settingsChanged(); });
+sizeIn.addEventListener('input', () => { setFor(editTpl).size = +sizeIn.value; settingsChanged(); });
+document.querySelectorAll('.seg button[data-align]').forEach(b => b.addEventListener('click', () => { setFor(editTpl).align = b.dataset.align; settingsChanged(); }));
+$('#usePrefix').addEventListener('change', e => { setFor(editTpl).usePrefix = e.target.checked; settingsChanged(); });
+$('#resetPos').addEventListener('click', () => { sets[editTpl] = defaultsFor(editTpl); settingsChanged(); });
+document.querySelectorAll('#editSeg button').forEach(b => b.addEventListener('click', () => { editTpl = b.dataset.edit; syncUI(); drawSetup(); }));
 
-// ---------- card picture ----------
+// ---------- card choice ----------
 function loadImg(src) { const i = new Image(); i.src = src; return i.decode().then(() => i); }
 async function imageFor(t) {
   if (imgs[t]) return imgs[t];
@@ -379,14 +398,15 @@ async function imageFor(t) {
   else img = await loadImg(TEMPLATES[t].src);
   return (imgs[t] = img);
 }
-async function selectTpl(t) {
-  base = await imageFor(t);
-  tpl = t; ls.set('katha-invite-template', t);
-  st = Object.assign(defaultsFor(t), ls.get(setKey(t), {}));
+async function selectMode(m) {
+  const need = m === 'both' ? ['full', 'big'] : [m];
+  for (const t of need) await imageFor(t);
+  mode = m; ls.set(K_MODE, m);
+  editTpl = m === 'both' ? (editTpl === 'big' ? 'big' : 'full') : m;
   syncUI(); drawSetup(); ver++; update();
 }
 document.querySelectorAll('.tpl').forEach(b => b.addEventListener('click', () => {
-  selectTpl(b.dataset.tpl).catch(() => toast('કાર્ડ ખૂલ્યું નહીં — ફરી પ્રયાસ કરો'));
+  selectMode(b.dataset.tpl).catch(() => toast('કાર્ડ ખૂલ્યું નહીં — ફરી પ્રયાસ કરો'));
 }));
 function showCustomChoice(img) { const b = $('.tpl[data-tpl=custom]'); b.hidden = false; $('#customThumb').src = img.src; }
 $('#upload').addEventListener('change', async e => {
@@ -396,9 +416,9 @@ $('#upload').addEventListener('change', async e => {
     const img = await loadImg(URL.createObjectURL(f));
     imgs.custom = img;
     try { await idb.set('custom', f); } catch (er) {}
-    ls.set(setKey('custom'), CUSTOM_DEFAULTS);
+    sets.custom = defaultsFor('custom'); ls.set(setKey('custom'), sets.custom);
     showCustomChoice(img);
-    await selectTpl('custom');
+    await selectMode('custom');
     toast('કાર્ડ બદલાયું — હવે કાર્ડ પર ટેપ કરીને નામની જગ્યા પસંદ કરો');
     setupC.scrollIntoView({ behavior: 'smooth', block: 'center' });
   } catch (er) { toast('આ ફોટો ખૂલ્યો નહીં — JPG કે PNG ફોટો પસંદ કરો'); }
@@ -406,20 +426,24 @@ $('#upload').addEventListener('change', async e => {
 
 // ---------- gallery ----------
 function mkBtn(label, cls, fn) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ' + cls; b.textContent = label; b.addEventListener('click', fn); return b; }
-function tile(n, i, c) {
-  const f = document.createElement('figure'); f.className = 'card' + (n ? '' : ' empty');
+function caption(it, i) {
+  const per = active().length;
+  return `${GU(Math.floor(i / per) + 1)}. ${it.n}${per > 1 ? ' · ' + TEMPLATES[it.t].label : ''}`;
+}
+function tile(it, i, c) {
+  const f = document.createElement('figure'); f.className = 'card' + (it.n ? '' : ' empty');
   const t = document.createElement('button'); t.type = 'button'; t.className = 'thumb';
-  t.setAttribute('aria-label', (n || 'નમૂનો') + ' – મોટું જુઓ');
+  t.setAttribute('aria-label', (it.n || 'નમૂનો') + ' – મોટું જુઓ');
   const img = new Image(); img.src = c.url; img.alt = ''; img.decoding = 'async'; t.append(img);
-  t.addEventListener('click', () => n ? openViewer(i) : ta.focus());
+  t.addEventListener('click', () => it.n ? openViewer(i) : ta.focus());
   const cap = document.createElement('figcaption');
   const nm = document.createElement('span'); nm.className = 'nm';
-  nm.textContent = n ? `${GU(i + 1)}. ${n}` : 'નમૂનો — નામ લખો';
+  nm.textContent = it.n ? caption(it, i) : 'નમૂનો — નામ લખો' + (active().length > 1 ? ' · ' + TEMPLATES[it.t].label : '');
   cap.append(nm);
-  if (n) {
+  if (it.n) {
     const acts = document.createElement('div'); acts.className = 'acts' + (canShareFiles ? '' : ' one');
-    if (canShareFiles) acts.append(mkBtn('મોકલો', 'send', () => share(n)));
-    acts.append(mkBtn('ડાઉનલોડ', 'plain', () => download(n)));
+    if (canShareFiles) acts.append(mkBtn('મોકલો', 'send', () => share(it)));
+    acts.append(mkBtn('ડાઉનલોડ', 'plain', () => download(it)));
     cap.append(acts);
   }
   f.append(t, cap); return f;
@@ -428,13 +452,16 @@ async function update() {
   const my = ++job;
   list = parse(ta.value);
   ls.set(K_NAMES, ta.value);
-  count.textContent = list.length ? `${GU(list.length)} કાર્ડ તૈયાર` : 'હજી કોઈ નામ નથી';
-  zipBtn.disabled = !list.length;
+  const act = active();
+  items = list.flatMap(n => act.map(t => ({ n, t })));
+  count.textContent = !list.length ? 'હજી કોઈ નામ નથી'
+    : act.length > 1 ? `${GU(list.length)} નામ · ${GU(items.length)} કાર્ડ તૈયાર` : `${GU(list.length)} કાર્ડ તૈયાર`;
+  zipBtn.disabled = !items.length;
   $('#convert').classList.toggle('hot', /[A-Za-z]/.test(ta.value));
-  if (!base) return;
+  if (!act.every(t => imgs[t])) return;
   drawSetup();
-  const shown = list.length ? list : [''];
-  if (shown.filter(n => !cache.has(ver + '|' + n)).length > 3) statusEl.textContent = 'કાર્ડ તૈયાર થાય છે…';
+  const shown = items.length ? items : act.map(t => ({ n: '', t }));
+  if (shown.filter(it => !cache.has(keyOf(it))).length > 3) statusEl.textContent = 'કાર્ડ તૈયાર થાય છે…';
   const frag = document.createDocumentFragment();
   for (let i = 0; i < shown.length; i++) {
     const c = await get(shown[i]);
@@ -442,11 +469,11 @@ async function update() {
     frag.append(tile(shown[i], i, c));
   }
   grid.replaceChildren(frag);
-  const key = ver + '\n' + list.join('\n');
-  if (key !== lastListKey) { lastListKey = key; sentUpTo = 0; }
+  const lk = ver + '\n' + mode + '\n' + list.join('\n');
+  if (lk !== lastListKey) { lastListKey = lk; sentUpTo = 0; }
   syncSendAll();
-  statusEl.textContent = list.length ? 'કાર્ડ પર દબાવીને મોટું જુઓ' : '';
-  const keep = new Set(shown.map(n => ver + '|' + n));
+  statusEl.textContent = items.length ? 'કાર્ડ પર દબાવીને મોટું જુઓ' : '';
+  const keep = new Set(shown.map(keyOf));
   for (const [k, v] of cache) if (!keep.has(k)) { URL.revokeObjectURL(v.url); cache.delete(k); }
 }
 const later = () => { clearTimeout(timer); timer = setTimeout(update, 400); };
@@ -460,7 +487,7 @@ function rule(word) {
   for (const suf of ['bhai', 'ben', 'behen', 'kumar', 'lal']) if (w.length > suf.length + 1 && w.endsWith(suf)) return rule(w.slice(0, -suf.length)) + rule(suf);
   const V = [['aa','આ','ા'],['ai','ઐ','ૈ'],['au','ઔ','ૌ'],['ee','ઈ','ી'],['ii','ઈ','ી'],['oo','ઊ','ૂ'],['uu','ઊ','ૂ'],['a','અ',''],['i','ઇ','િ'],['u','ઉ','ુ'],['e','એ','ે'],['o','ઓ','ો']];
   const C = [['chh','છ'],['ksh','ક્ષ'],['kh','ખ'],['gh','ઘ'],['ch','ચ'],['jh','ઝ'],['th','થ'],['dh','ધ'],['ph','ફ'],['bh','ભ'],['sh','શ'],['k','ક'],['g','ગ'],['c','ક'],['j','જ'],['z','ઝ'],['t','ત'],['d','દ'],['n','ન'],['p','પ'],['f','ફ'],['b','બ'],['m','મ'],['y','ય'],['r','ર'],['l','લ'],['v','વ'],['w','વ'],['s','સ'],['h','હ'],['x','ક્સ'],['q','ક']];
-  const at = (list, i) => list.find(it => w.startsWith(it[0], i));
+  const at = (arr, i) => arr.find(it => w.startsWith(it[0], i));
   let o = '', i = 0, pc = false;
   while (i < w.length) {
     const v = at(V, i);
@@ -492,17 +519,15 @@ async function translit(words) {
       const j = await r.json();
       chunk.forEach((w, k) => {
         const opts = ((j.words[k] || {}).options || []).filter(Boolean);
-        const fb = rule(w);
-        const all = opts.length ? opts : [fb];
-        const key = w.toLowerCase().replace(/[^a-z]/g, '');
-        tcache.set(key, all); res.set(w, all);
+        const all = opts.length ? opts : [rule(w)];
+        tcache.set(w.toLowerCase().replace(/[^a-z]/g, ''), all); res.set(w, all);
       });
     } catch (e) { chunk.forEach(w => res.set(w, [rule(w)])); }
   }
   return res;
 }
 const LATIN = /[A-Za-z][A-Za-z']*\.?/g;
-let conv = [];   // [{ en, opts, cur }]
+let conv = [];
 function remember(en, opts, cur) {
   if (opts.length < 2) return;
   conv = [{ en, opts, cur }, ...conv.filter(c => c.en.toLowerCase() !== en.toLowerCase())].slice(0, 6);
@@ -561,43 +586,43 @@ $('#convert').addEventListener('click', async () => {
 
 // ---------- share / download / zip ----------
 // Files are built from already-rendered cards so the share sheet opens straight from the tap.
-function fileFor(n) { const c = cache.get(ver + '|' + n); return c ? new File([c.blob], fname(n), { type: 'image/jpeg' }) : null; }
-async function share(n) {
+function fileFor(it) { const c = cache.get(keyOf(it)); return c ? new File([c.blob], fname(it), { type: 'image/jpeg' }) : null; }
+async function share(it) {
   try {
-    let f = fileFor(n);
-    if (!f) { await get(n); f = fileFor(n); }
+    let f = fileFor(it);
+    if (!f) { await get(it); f = fileFor(it); }
     await navigator.share({ files: [f] });
   } catch (e) { if (e && e.name === 'AbortError') return; toast('મોકલી ન શકાયું — ડાઉનલોડ કરીને WhatsApp માં ફોટો તરીકે મોકલો'); }
 }
-const sendAllBtn = $('#sendAll'), BATCH = 30;
-let sentUpTo = 0, lastListKey = '';
-function syncSendAll() {
-  if (!canShareFiles) return;
-  sendAllBtn.hidden = !list.length;
-  const label = sendAllBtn.querySelector('span');
-  if (list.length <= BATCH) label.textContent = `બધા ${GU(list.length)} કાર્ડ WhatsApp માં મોકલો`;
-  else if (!sentUpTo) label.textContent = `પહેલા ${GU(BATCH)} કાર્ડ WhatsApp માં મોકલો`;
-  else label.textContent = `બાકીના ${GU(Math.min(list.length - sentUpTo, BATCH))} કાર્ડ મોકલો`;
-}
-sendAllBtn.addEventListener('click', async () => {
-  if (sentUpTo >= list.length) sentUpTo = 0;
-  const names = list.slice(sentUpTo, sentUpTo + BATCH);
-  const files = names.map(fileFor);
-  if (!files.length || files.some(f => !f)) { toast('કાર્ડ હજી તૈયાર થાય છે — થોડી વાર પછી ફરી દબાવો'); return; }
-  if (navigator.canShare && !navigator.canShare({ files })) { toast('આ ફોનમાં બધા એક સાથે નથી જતા — એક-એક કાર્ડ મોકલો'); return; }
-  try {
-    await navigator.share({ files });
-    sentUpTo += names.length;
-    if (sentUpTo >= list.length) { sentUpTo = 0; toast(`${GU(list.length)} કાર્ડ મોકલાઈ ગયા`); }
-    syncSendAll();
-  } catch (e) { if (e && e.name === 'AbortError') return; toast('મોકલી ન શકાયું — એક-એક કાર્ડ મોકલો'); }
-});
-async function download(n) { const c = await get(n); saveBlob(c.blob, fname(n)); }
+async function download(it) { const c = await get(it); saveBlob(c.blob, fname(it)); }
 function saveBlob(blob, name) {
   const url = URL.createObjectURL(blob), a = document.createElement('a');
   a.href = url; a.download = name; a.rel = 'noopener'; document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
+const sendAllBtn = $('#sendAll'), BATCH = 30;
+let sentUpTo = 0, lastListKey = '';
+function syncSendAll() {
+  if (!canShareFiles) return;
+  sendAllBtn.hidden = !items.length;
+  const label = sendAllBtn.querySelector('span');
+  if (items.length <= BATCH) label.textContent = `બધા ${GU(items.length)} કાર્ડ WhatsApp માં મોકલો`;
+  else if (!sentUpTo) label.textContent = `પહેલા ${GU(BATCH)} કાર્ડ WhatsApp માં મોકલો`;
+  else label.textContent = `બાકીના ${GU(Math.min(items.length - sentUpTo, BATCH))} કાર્ડ મોકલો`;
+}
+sendAllBtn.addEventListener('click', async () => {
+  if (sentUpTo >= items.length) sentUpTo = 0;
+  const part = items.slice(sentUpTo, sentUpTo + BATCH);
+  const files = part.map(fileFor);
+  if (!files.length || files.some(f => !f)) { toast('કાર્ડ હજી તૈયાર થાય છે — થોડી વાર પછી ફરી દબાવો'); return; }
+  if (navigator.canShare && !navigator.canShare({ files })) { toast('આ ફોનમાં બધા એક સાથે નથી જતા — એક-એક કાર્ડ મોકલો'); return; }
+  try {
+    await navigator.share({ files });
+    sentUpTo += part.length;
+    if (sentUpTo >= items.length) { sentUpTo = 0; toast(`${GU(items.length)} કાર્ડ મોકલાઈ ગયા`); }
+    syncSendAll();
+  } catch (e) { if (e && e.name === 'AbortError') return; toast('મોકલી ન શકાયું — એક-એક કાર્ડ મોકલો'); }
+});
 const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
 const crc32 = b => { let c = ~0; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return ~c >>> 0; };
 async function makeZip(files) {
@@ -618,33 +643,33 @@ async function makeZip(files) {
   return new Blob([...parts, ...central, e], { type: 'application/zip' });
 }
 zipBtn.addEventListener('click', async () => {
-  if (!list.length) return;
+  if (!items.length) return;
   zipBtn.disabled = true;
   const label = zipBtn.querySelector('span'), old = label.textContent; label.textContent = 'ZIP તૈયાર થાય છે…';
   try {
     const files = [];
-    for (let i = 0; i < list.length; i++) { const c = await get(list[i]); files.push({ name: `${String(i + 1).padStart(2, '0')} - ${safe(list[i])}.jpg`, blob: c.blob }); }
+    for (let i = 0; i < items.length; i++) { const c = await get(items[i]); files.push({ name: `${String(i + 1).padStart(2, '0')} - ${safe(items[i].n)}${tag(items[i])}.jpg`, blob: c.blob }); }
     saveBlob(await makeZip(files), 'આમંત્રણ કાર્ડ.zip');
   } catch (e) { toast('ZIP બની શકી નહીં — એક-એક કાર્ડ ડાઉનલોડ કરો'); }
-  finally { label.textContent = old; zipBtn.disabled = !list.length; }
+  finally { label.textContent = old; zipBtn.disabled = !items.length; }
 });
 
 // ---------- viewer ----------
 const viewer = $('#viewer');
 async function showView() {
-  const n = list[viewIdx]; if (n === undefined) return;
-  const c = await get(n);
+  const it = items[viewIdx]; if (!it) return;
+  const c = await get(it);
   $('#vimg').src = c.url;
-  $('#vname').textContent = `${GU(viewIdx + 1)} / ${GU(list.length)} · ${n}`;
-  $('#vprev').disabled = viewIdx === 0; $('#vnext').disabled = viewIdx === list.length - 1;
+  $('#vname').textContent = `${GU(viewIdx + 1)} / ${GU(items.length)} · ${it.n}${mode === 'both' ? ' · ' + TEMPLATES[it.t].label : ''}`;
+  $('#vprev').disabled = viewIdx === 0; $('#vnext').disabled = viewIdx === items.length - 1;
 }
 function openViewer(i) { viewIdx = i; viewer.hidden = false; document.body.style.overflow = 'hidden'; showView(); $('#vclose').focus(); }
 function closeViewer() { viewer.hidden = true; document.body.style.overflow = ''; }
 $('#vclose').addEventListener('click', closeViewer);
 $('#vprev').addEventListener('click', () => { if (viewIdx > 0) { viewIdx--; showView(); } });
-$('#vnext').addEventListener('click', () => { if (viewIdx < list.length - 1) { viewIdx++; showView(); } });
-$('#vdown').addEventListener('click', () => download(list[viewIdx]));
-const vsend = $('#vsend'); if (vsend) vsend.addEventListener('click', () => share(list[viewIdx]));
+$('#vnext').addEventListener('click', () => { if (viewIdx < items.length - 1) { viewIdx++; showView(); } });
+$('#vdown').addEventListener('click', () => download(items[viewIdx]));
+const vsend = $('#vsend'); if (vsend) vsend.addEventListener('click', () => share(items[viewIdx]));
 viewer.addEventListener('click', e => { if (e.target === viewer || e.target.classList.contains('vimg')) closeViewer(); });
 document.addEventListener('keydown', e => {
   if (viewer.hidden) return;
@@ -669,14 +694,13 @@ $('#clear').addEventListener('click', () => {
 
 // ---------- start ----------
 ta.value = ls.get(K_NAMES, '');
-// carry over settings saved by the earlier version of the page
+// carry over a custom card saved by the first version of the page
 (() => {
   const old = ls.get(K_SET, null);
   if (!old) return;
-  const wasCustom = ls.get('katha-invite-custom', false);
-  if (wasCustom) {
+  if (ls.get('katha-invite-custom', false)) {
     if (!ls.get(setKey('custom'), null)) ls.set(setKey('custom'), old);
-    if (!ls.get('katha-invite-template', null)) ls.set('katha-invite-template', 'custom');
+    if (!ls.get(K_MODE, null)) ls.set(K_MODE, 'custom');
   }
   try { localStorage.removeItem(K_SET); localStorage.removeItem('katha-invite-custom'); } catch (e) {}
 })();
@@ -685,9 +709,9 @@ syncUI();
   try {
     await Promise.all([document.fonts.load(FONT(25), 'સ્નેહીશ્રી'), document.fonts.load(FONT(25), 'Aa')]);
     try { const c = await imageFor('custom'); showCustomChoice(c); } catch (e) {}
-    let t = ls.get('katha-invite-template', 'big');
-    if (!(t === 'big' || (t === 'custom' && imgs.custom))) t = 'big';
-    await selectTpl(t);
+    let m = ls.get(K_MODE, 'both');
+    if (!['full', 'big', 'both'].includes(m) && !(m === 'custom' && imgs.custom)) m = 'both';
+    await selectMode(m);
   } catch (e) { statusEl.textContent = 'કાર્ડ લોડ ન થયું — પેજ ફરી ખોલો'; }
 })();
 }
